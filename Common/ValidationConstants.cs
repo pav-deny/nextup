@@ -33,5 +33,10 @@
         {
             public const int UserNameMaxLength = 20;
         }
+
+        public static class LoginConstants
+        {
+            public const string InvalidLoginErrMsg = "Invalid username or password!";
+        }
     }
 }

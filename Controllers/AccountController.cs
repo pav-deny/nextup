@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using NextUp.Common;
 using NextUp.Models;
 using NextUp.ViewModels;
+using static NextUp.Common.ValidationConstants.LoginConstants;
 
 namespace NextUp.Controllers
 {
@@ -47,6 +48,41 @@ namespace NextUp.Controllers
 
             await _userManager.AddToRoleAsync(user, RoleNames.User);
             await _signInManager.SignInAsync(user, isPersistent: false);
+
+            return RedirectToAction("Index", "Home");
+        }
+
+        [HttpGet]
+        public IActionResult Login(string? returnUrl = null)
+        {
+            ViewData["ReturnUrl"] = returnUrl;
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Login(LoginViewModel model, string? returnUrl = null)
+        {
+            ViewData["ReturnUrl"] = returnUrl;
+
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var result = await _signInManager.PasswordSignInAsync(
+                model.UserName, model.Password, model.RememberMe, lockoutOnFailure: false);
+            
+            if (!result.Succeeded)
+            {
+                ModelState.AddModelError(string.Empty, InvalidLoginErrMsg);
+                return View(model);
+            }
+
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+            {
+                return Redirect(returnUrl);
+            }
 
             return RedirectToAction("Index", "Home");
         }
