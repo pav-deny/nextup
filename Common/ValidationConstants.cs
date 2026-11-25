@@ -2,10 +2,13 @@
 {
     public static class ValidationConstants
     {
-        public const int MinCategoryId = 1;
-        public const int MaxCategoryId = int.MaxValue;
-        public const string CategoryIdErrMsg = "Please select a valid category";
-        public const int GlobalCategoryId = 1;
+        public static class ModelCommonConstants
+        {
+            public const int MinCategoryId = 1;
+            public const int MaxCategoryId = int.MaxValue;
+            public const string CategoryIdErrMsg = "Please select a valid category";
+            public const int GlobalCategoryId = 1;
+        }
 
         public static class CategoryConstants
         {
