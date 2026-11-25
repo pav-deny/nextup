@@ -6,9 +6,15 @@ using static NextUp.Common.ValidationConstants.TagConstants;
 
 namespace NextUp.Models
 {
-    [Index(nameof(CategoryId), nameof(Name), IsUnique = true)]
+    [Index(nameof(UserId), nameof(CategoryId), nameof(Name), IsUnique = true)]
     public class Tag
     {
+        [Required]
+        public string UserId { get; set; }
+
+        [ForeignKey(nameof(UserId))]
+        public ApplicationUser User { get; set; }
+
         [Key]
         public int Id { get; set; }
 
