@@ -29,7 +29,7 @@ namespace NextUp.Controllers
         {
             if (!ModelState.IsValid)
             {
-                return View();
+                return View(model);
             }
 
             ApplicationUser user = new ApplicationUser { UserName = model.UserName };
