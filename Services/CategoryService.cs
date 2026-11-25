@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using NextUp.Data;
 using NextUp.Models;
 using NextUp.Services.Interfaces;
-using static NextUp.Common.ValidationConstants;
+using static NextUp.Common.ValidationConstants.ModelCommonConstants;
 
 namespace NextUp.Services
 {
