@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using static NextUp.Common.ValidationConstants.ModelCommonConstants;
+using static NextUp.Common.ValidationConstants.CommonCategoryConstants;
 using static NextUp.Common.ValidationConstants.TaskConstants;
 
 namespace NextUp.Models

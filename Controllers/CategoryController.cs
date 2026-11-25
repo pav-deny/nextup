@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using NextUp.Models;
 using NextUp.Services.Interfaces;
-using static NextUp.Common.ValidationConstants.ModelCommonConstants;
+using static NextUp.Common.ValidationConstants.CommonCategoryConstants;
 using static NextUp.Common.ErrorMessages;
 
 namespace NextUp.Controllers

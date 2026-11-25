@@ -2,7 +2,7 @@
 {
     public static class ValidationConstants
     {
-        public static class ModelCommonConstants
+        public static class CommonCategoryConstants
         {
             public const int MinCategoryId = 1;
             public const int MaxCategoryId = int.MaxValue;
