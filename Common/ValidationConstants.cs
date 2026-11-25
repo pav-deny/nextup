@@ -28,5 +28,10 @@
             public const int MaxTitleLength = 100;
             public const int MaxNotesLength = 500;
         }
+
+        public static class RegistrationConstants
+        {
+            public const int UserNameMaxLength = 20;
+        }
     }
 }
