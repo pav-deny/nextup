@@ -7,6 +7,12 @@ namespace NextUp.Models
 {
     public class TaskItem
     {
+        [Required]
+        public string UserId { get; set; }
+
+        [ForeignKey(nameof(UserId))]
+        public ApplicationUser User { get; set; }
+
         [Key]
         public int Id { get; set; }
 
