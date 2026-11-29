@@ -6,7 +6,7 @@ using static NextUp.Common.ErrorMessages;
 
 namespace NextUp.Controllers
 {
-    public class CategoryController : Controller
+    public class CategoryController : BaseController
     {
         private readonly ICategoryService _service;
 
@@ -17,7 +17,7 @@ namespace NextUp.Controllers
 
         public async Task<IActionResult> Index()
         {
-            List<Category> categories = await _service.GetAllAsync();
+            List<Category> categories = await _service.GetAllAsync(UserId);
             return View(categories);
         }
 
@@ -35,13 +35,13 @@ namespace NextUp.Controllers
                 return View(category);
             }
 
-            if (await _service.IsDuplicateAsync(category))
+            if (await _service.IsDuplicateAsync(category, UserId))
             {
                 ModelState.AddModelError(nameof(category.Name), DuplicateCategoryMsg);
                 return View(category);
             }
 
-            await _service.CreateAsync(category);
+            await _service.CreateAsync(category, UserId);
             return RedirectToAction(nameof(Index));
         }
 
@@ -53,7 +53,7 @@ namespace NextUp.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            Category? category = await _service.GetByIdAsync(id);
+            Category? category = await _service.GetByIdAsync(id, UserId);
 
             if (category == null)
             {
@@ -76,13 +76,19 @@ namespace NextUp.Controllers
                 return View(category);
             }
 
-            if (await _service.IsDuplicateAsync(category))
+            if (await _service.IsDuplicateAsync(category, UserId))
             {
                 ModelState.AddModelError(nameof(category.Name), DuplicateCategoryMsg);
                 return View(category);
             }
 
-            await _service.UpdateAsync(category);
+            bool isUpdated = await _service.UpdateAsync(category, UserId);
+
+            if (!isUpdated)
+            {
+                return NotFound();
+            }
+
             return RedirectToAction(nameof(Index));
         }
 
@@ -94,7 +100,7 @@ namespace NextUp.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            Category? category = await _service.GetByIdAsync(id);
+            Category? category = await _service.GetByIdAsync(id, UserId);
 
             if (category == null)
             {
@@ -108,7 +114,7 @@ namespace NextUp.Controllers
         [ActionName("Delete")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            bool isDeleted = await _service.DeleteAsync(id);
+            bool isDeleted = await _service.DeleteAsync(id, UserId);
 
             if (!isDeleted)
             {

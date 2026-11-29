@@ -6,7 +6,7 @@ using System.Diagnostics;
 
 namespace NextUp.Controllers
 {
-    public class HomeController : Controller
+    public class HomeController : BaseController
     {
         private readonly ILogger<HomeController> _logger;
         private readonly ITaskService _taskService;
@@ -19,7 +19,7 @@ namespace NextUp.Controllers
 
         public async Task<IActionResult> Index()
         {
-            List<TaskItem> upcoming = (await _taskService.GetAllAsync()).OrderBy(t => t.DueDateTime).ToList();
+            List<TaskItem> upcoming = (await _taskService.GetAllAsync(UserId)).OrderBy(t => t.DueDateTime).ToList();
 
             return View(upcoming);
         }

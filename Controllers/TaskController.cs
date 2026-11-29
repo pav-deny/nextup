@@ -5,7 +5,7 @@ using NextUp.Services.Interfaces;
 
 namespace NextUp.Controllers
 {
-    public class TaskController : Controller
+    public class TaskController : BaseController
     {
         private readonly ITaskService _taskService;
         private readonly ICategoryService _categoryService;
@@ -20,7 +20,7 @@ namespace NextUp.Controllers
 
         public async Task<IActionResult> Index()
         {
-            List<TaskItem> tasks = await _taskService.GetAllAsync();
+            List<TaskItem> tasks = await _taskService.GetAllAsync(UserId);
             return View(tasks);
         }
 
@@ -40,14 +40,14 @@ namespace NextUp.Controllers
                 return View(task);
             }
 
-            await _taskService.CreateAsync(task, tagIds);
+            await _taskService.CreateAsync(task, tagIds, UserId);
             return RedirectToAction(nameof(Index));
         }
 
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
-            TaskItem? task = await _taskService.GetByIdAsync(id);
+            TaskItem? task = await _taskService.GetByIdAsync(id, UserId);
 
             if (task == null)
             {
@@ -74,14 +74,14 @@ namespace NextUp.Controllers
                 return View(task);
             }
 
-            await _taskService.UpdateAsync(task, tagIds);
+            await _taskService.UpdateAsync(task, tagIds, UserId);
             return RedirectToAction(nameof(Index));
         }
 
         [HttpGet]
         public async Task<IActionResult> Delete(int id)
         {
-            TaskItem? task = await _taskService.GetByIdAsync(id);
+            TaskItem? task = await _taskService.GetByIdAsync(id, UserId);
 
             if (task == null)
             {
@@ -95,7 +95,7 @@ namespace NextUp.Controllers
         [ActionName("Delete")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            bool isDeleted = await _taskService.DeleteAsync(id);
+            bool isDeleted = await _taskService.DeleteAsync(id, UserId);
 
             if (!isDeleted)
             {
@@ -108,10 +108,10 @@ namespace NextUp.Controllers
         //Loads the Tags and the Categories; Used in places like the Category selection and the Tag selection
         private async Task LoadFormDataAsync(List<int>? selectedTagIds = null)
         {
-            List<Category> categories = await _categoryService.GetAllAsync();
+            List<Category> categories = await _categoryService.GetAllAsync(UserId);
             ViewBag.Categories = new SelectList(categories, "Id", "Name");
 
-            List<Tag> tags = await _tagService.GetAllAsync();
+            List<Tag> tags = await _tagService.GetAllAsync(UserId);
             ViewBag.TagList = tags;
             ViewBag.SelectedTagIds = selectedTagIds ?? new List<int>(); //Shows which tags are selected (Used in Edit)
             //If there are none, it creates an empty list
