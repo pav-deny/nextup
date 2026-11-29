@@ -22,7 +22,18 @@ namespace NextUp.Data
             modelBuilder.Entity<Tag>()
                 .HasOne(t => t.Category)
                 .WithMany()
-                .OnDelete(DeleteBehavior.Restrict); //Restricts deleting the tags of a category, if the category is deleted, to prevent errors
+                .OnDelete(DeleteBehavior.Restrict);
+            
+            modelBuilder.Entity<TaskItem>()
+                .HasOne(t => t.Category)
+                .WithMany()
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<TaskTag>()
+                .HasOne(tt => tt.Tag)
+                .WithMany(t => t.TaskTags)
+                .HasForeignKey(tt => tt.TagId)
+                .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Category>().HasData(
                 new Category { Id = 1, Name = "Global", ColorHex = "#D1D1D1" }); //Seeds the Global category
