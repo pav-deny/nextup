@@ -9,7 +9,7 @@ using NextUp.Models;
 using NextUp.Services;
 using Microsoft.EntityFrameworkCore;
 
-namespace Nextup.Tests.Services
+namespace NextUp.Tests.Services
 {
     [TestFixture]
     public class TagServiceTest
