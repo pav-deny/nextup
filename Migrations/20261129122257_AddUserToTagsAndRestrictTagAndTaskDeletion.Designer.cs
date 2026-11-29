@@ -12,8 +12,8 @@ using NextUp.Data;
 namespace NextUp.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261125181832_AddUserToTags")]
-    partial class AddUserToTags
+    [Migration("20261129122257_AddUserToTagsAndRestrictTagAndTaskDeletion")]
+    partial class AddUserToTagsAndRestrictTagAndTaskDeletion
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -432,7 +432,7 @@ namespace NextUp.Migrations
                     b.HasOne("NextUp.Models.Category", "Category")
                         .WithMany()
                         .HasForeignKey("CategoryId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("NextUp.Models.ApplicationUser", "User")
@@ -451,7 +451,7 @@ namespace NextUp.Migrations
                     b.HasOne("NextUp.Models.Tag", "Tag")
                         .WithMany("TaskTags")
                         .HasForeignKey("TagId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("NextUp.Models.TaskItem", "Task")

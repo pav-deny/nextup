@@ -5,11 +5,19 @@
 namespace NextUp.Migrations
 {
     /// <inheritdoc />
-    public partial class AddUserToTags : Migration
+    public partial class AddUserToTagsAndRestrictTagAndTaskDeletion : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropForeignKey(
+                name: "FK_Tasks_Categories_CategoryId",
+                table: "Tasks");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK_TaskTags_Tags_TagId",
+                table: "TaskTags");
+
             migrationBuilder.DropIndex(
                 name: "IX_Tags_CategoryId_Name",
                 table: "Tags");
@@ -39,6 +47,22 @@ namespace NextUp.Migrations
                 principalTable: "AspNetUsers",
                 principalColumn: "Id",
                 onDelete: ReferentialAction.Cascade);
+
+            migrationBuilder.AddForeignKey(
+                name: "FK_Tasks_Categories_CategoryId",
+                table: "Tasks",
+                column: "CategoryId",
+                principalTable: "Categories",
+                principalColumn: "Id",
+                onDelete: ReferentialAction.Restrict);
+
+            migrationBuilder.AddForeignKey(
+                name: "FK_TaskTags_Tags_TagId",
+                table: "TaskTags",
+                column: "TagId",
+                principalTable: "Tags",
+                principalColumn: "Id",
+                onDelete: ReferentialAction.Restrict);
         }
 
         /// <inheritdoc />
@@ -47,6 +71,14 @@ namespace NextUp.Migrations
             migrationBuilder.DropForeignKey(
                 name: "FK_Tags_AspNetUsers_UserId",
                 table: "Tags");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK_Tasks_Categories_CategoryId",
+                table: "Tasks");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK_TaskTags_Tags_TagId",
+                table: "TaskTags");
 
             migrationBuilder.DropIndex(
                 name: "IX_Tags_CategoryId",
@@ -65,6 +97,22 @@ namespace NextUp.Migrations
                 table: "Tags",
                 columns: new[] { "CategoryId", "Name" },
                 unique: true);
+
+            migrationBuilder.AddForeignKey(
+                name: "FK_Tasks_Categories_CategoryId",
+                table: "Tasks",
+                column: "CategoryId",
+                principalTable: "Categories",
+                principalColumn: "Id",
+                onDelete: ReferentialAction.Cascade);
+
+            migrationBuilder.AddForeignKey(
+                name: "FK_TaskTags_Tags_TagId",
+                table: "TaskTags",
+                column: "TagId",
+                principalTable: "Tags",
+                principalColumn: "Id",
+                onDelete: ReferentialAction.Cascade);
         }
     }
 }

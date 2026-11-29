@@ -429,7 +429,7 @@ namespace NextUp.Migrations
                     b.HasOne("NextUp.Models.Category", "Category")
                         .WithMany()
                         .HasForeignKey("CategoryId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("NextUp.Models.ApplicationUser", "User")
@@ -448,7 +448,7 @@ namespace NextUp.Migrations
                     b.HasOne("NextUp.Models.Tag", "Tag")
                         .WithMany("TaskTags")
                         .HasForeignKey("TagId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("NextUp.Models.TaskItem", "Task")
