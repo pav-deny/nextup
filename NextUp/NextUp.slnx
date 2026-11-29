@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/SolutionFolder/">
+    <File Path="README.md" />
+  </Folder>
+  <Project Path="../Nextup.Tests/Nextup.Tests.csproj" Id="f9bc4d3f-56eb-462b-bb4f-1b799f98f79e" />
+  <Project Path="NextUp.csproj" />
+</Solution>
