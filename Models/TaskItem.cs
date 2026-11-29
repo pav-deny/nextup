@@ -1,17 +1,22 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using NextUp.Common.Interfaces;
 using static NextUp.Common.ValidationConstants.CommonCategoryConstants;
 using static NextUp.Common.ValidationConstants.TaskConstants;
 
 namespace NextUp.Models
 {
-    public class TaskItem
+    public class TaskItem : IUserOwned, IEntity
     {
         [Required]
+        [BindNever]
+        [ValidateNever]
         public string UserId { get; set; }
 
         [ForeignKey(nameof(UserId))]
-        public ApplicationUser User { get; set; }
+        public ApplicationUser? User { get; set; }
 
         [Key]
         public int Id { get; set; }

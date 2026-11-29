@@ -1,12 +1,13 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore;
+using NextUp.Common.Interfaces;
 using static NextUp.Common.ValidationConstants.CategoryConstants;
 
 namespace NextUp.Models
 {
     [Index(nameof(UserId), nameof(Name), IsUnique = true)]
-    public class Category
+    public class Category : IUserOwned, IEntity
     {
         public string? UserId { get; set; }
 
