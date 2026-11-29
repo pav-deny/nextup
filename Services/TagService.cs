@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using NextUp.Common;
 using NextUp.Data;
 using NextUp.Models;
 using NextUp.Services.Interfaces;
@@ -14,15 +15,16 @@ namespace NextUp.Services
             _context = context;
         }
 
-        public async Task CreateAsync(Tag tag)
+        public async Task CreateAsync(Tag tag, string userId)
         {
+            tag.UserId = userId;
             _context.Tags.Add(tag);
             await _context.SaveChangesAsync();
         }
 
-        public async Task<bool> DeleteAsync(int id)
+        public async Task<bool> DeleteAsync(int id, string userId)
         {
-            Tag? tag = await _context.Tags.FindAsync(id);
+            Tag? tag = await _context.Tags.FindOwnedAsync(id, userId);
 
             if (tag == null)
             {
@@ -34,26 +36,36 @@ namespace NextUp.Services
             return true;
         }
 
-        public async Task<Tag?> GetByIdAsync(int id)
+        public async Task<Tag?> GetByIdAsync(int id, string userId)
         {
-            return await _context.Tags.Include(t => t.Category).FirstOrDefaultAsync(t => t.Id == id);
+            return await _context.Tags.Include(t => t.Category).FindOwnedAsync(id, userId);
         }
 
-        public async Task<List<Tag>> GetAllAsync()
+        public async Task<List<Tag>> GetAllAsync(string userId)
         {
-            return await _context.Tags.Include(t => t.Category).ToListAsync();
+            return await _context.Tags.OwnedBy(userId).OrderBy(t => t.CategoryId).ToListAsync();
         }
 
-        public async Task<bool> IsDuplicateAsync(Tag tag)
+        public async Task<bool> IsDuplicateAsync(Tag tag, string userId)
         {
-            return await _context.Tags.AnyAsync(t => t.Name == tag.Name && t.CategoryId == tag.CategoryId && t.Id != tag.Id);
-            //Duplicate tags are tags that have the same name in the same category
+            return await _context.Tags.OwnedBy(userId).AnyAsync(t => t.Name == tag.Name && t.CategoryId == tag.CategoryId && t.Id != tag.Id);
+            //Duplicate tags are tags that have the same name and are in the same category
         }
 
-        public async Task UpdateAsync(Tag tag)
+        public async Task<bool> UpdateAsync(Tag tag, string userId)
         {
-            _context.Tags.Update(tag);
+            Tag? existing = await _context.Tags.FindOwnedAsync<Tag>(tag.Id, userId);
+
+            if (existing == null)
+            {
+                return false;
+            }
+
+            existing.Name = tag.Name;
+            existing.CategoryId = tag.CategoryId;
+
             await _context.SaveChangesAsync();
+            return true;
         }
     }
 }

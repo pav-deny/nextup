@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using NextUp.Common;
 using NextUp.Data;
 using NextUp.Models;
 using NextUp.Services.Interfaces;
@@ -15,9 +16,9 @@ namespace NextUp.Services
             _context = context;
         }
 
-        public async Task CreateAsync(TaskItem task, List<int>? tagIds)
+        public async Task CreateAsync(TaskItem task, List<int>? tagIds, string userId)
         {
-            List<Tag> tags = await GetTaskTagsAsync(task, tagIds);
+            List<Tag> tags = await GetTaskTagsAsync(task, tagIds, userId);
 
             foreach (Tag tag in tags)
             {
@@ -26,13 +27,14 @@ namespace NextUp.Services
 
             task.EditedOn = task.CreatedOn; //At first EditedOn is the same as CreatedOn
 
+            task.UserId = userId;
             _context.Tasks.Add(task);
             await _context.SaveChangesAsync();
         }
 
-        public async Task<bool> DeleteAsync(int id)
+        public async Task<bool> DeleteAsync(int id, string userId)
         {
-            TaskItem? task = await _context.Tasks.FirstOrDefaultAsync(t => t.Id == id);
+            TaskItem? task = await _context.Tasks.FindOwnedAsync(id, userId);
 
             if (task == null)
             {
@@ -44,25 +46,28 @@ namespace NextUp.Services
             return true;
         }
 
-        public async Task<List<TaskItem>> GetAllAsync()
+        public async Task<List<TaskItem>> GetAllAsync(string userId)
         {
             return await _context.Tasks.Include(t => t.Category)
-                .Include(t => t.TaskTags).ThenInclude(tt => tt.Tag)
+                .Include(t => t.TaskTags)
+                .ThenInclude(tt => tt.Tag)
+                .OwnedBy(userId)
                 .ToListAsync();
         }
 
-        public async Task<TaskItem?> GetByIdAsync(int id)
+        public async Task<TaskItem?> GetByIdAsync(int id, string userId)
         {
             return await _context.Tasks.Include(t => t.Category)
-                    .Include(t => t.TaskTags).ThenInclude(tt => tt.Tag)
-                    .FirstOrDefaultAsync(t => t.Id == id);
+                    .Include(t => t.TaskTags)
+                    .ThenInclude(tt => tt.Tag)
+                    .FindOwnedAsync(id, userId);
         }
 
-        public async Task<bool> UpdateAsync(TaskItem task, List<int>? tagIds)
+        public async Task<bool> UpdateAsync(TaskItem task, List<int>? tagIds, string userId)
         {
             TaskItem? originalTask = await _context.Tasks
                 .Include(t => t.TaskTags)
-                .FirstOrDefaultAsync(t => t.Id == task.Id);
+                .FindOwnedAsync(task.Id, userId);
 
             if (originalTask == null)
             {
@@ -71,15 +76,13 @@ namespace NextUp.Services
 
             _context.TaskTags.RemoveRange(originalTask.TaskTags);
 
-            List<Tag> tags = await GetTaskTagsAsync(task, tagIds);
+            List<Tag> tags = await GetTaskTagsAsync(task, tagIds, userId);
 
             foreach (Tag tag in tags)
             {
                 originalTask.TaskTags.Add(new TaskTag { TagId = tag.Id });
             }
 
-            //This update is done like this (new info gets passed into old entity instead of replacing the entity with a new one)
-            //because the TaskItem model has properties that have a private set (CreatedOn)
             originalTask.EditedOn = DateTime.UtcNow;
             originalTask.Title = task.Title;
             originalTask.Notes = task.Notes;
@@ -90,12 +93,13 @@ namespace NextUp.Services
             return true;
         }
 
-        private async Task<List<Tag>> GetTaskTagsAsync(TaskItem task, List<int>? tagIds)
+        private async Task<List<Tag>> GetTaskTagsAsync(TaskItem task, List<int>? tagIds, string userId)
         {
             tagIds ??= new List<int>();  //If tagIds are null make them an empty list
 
             List<Tag> tags = await _context.Tags
                 .Where(t => tagIds.Contains(t.Id) && (t.CategoryId == task.CategoryId || t.CategoryId == GlobalCategoryId))
+                .OwnedBy(userId)
                 .ToListAsync();
 
             return tags;

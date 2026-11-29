@@ -1,9 +1,9 @@
-﻿using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
+using NextUp.Common;
 using NextUp.Data;
 using NextUp.Models;
 using NextUp.Services.Interfaces;
-using static NextUp.Common.ValidationConstants.CommonCategoryConstants;
+using static NextUp.Common.OwnershipExtensions;
 
 namespace NextUp.Services
 {
@@ -16,20 +16,16 @@ namespace NextUp.Services
             _context = context;
         }
 
-        public async Task CreateAsync(Category category)
+        public async Task CreateAsync(Category category, string userId)
         {
+            category.UserId = userId;
             _context.Categories.Add(category);
             await _context.SaveChangesAsync();
         }
 
-        public async Task<bool> DeleteAsync(int id)
+        public async Task<bool> DeleteAsync(int id, string userId)
         {
-            if (id == GlobalCategoryId) //Global category (id = 1) can't be deleted
-            {
-                return false;
-            }
-
-            Category? category = await _context.Categories.FindAsync(id);
+            Category? category = await _context.Categories.FindOwnedAsync(id, userId);
 
             if (category == null)
             {
@@ -45,25 +41,38 @@ namespace NextUp.Services
             return true;
         }
 
-        public async Task<List<Category>> GetAllAsync()
+        public async Task<List<Category>> GetAllAsync(string userId)
         {
-            return await _context.Categories.ToListAsync();
+            return await _context.Categories
+                .OwnedByOrShared(userId)
+                .OrderBy(c => c.Id)
+                .ToListAsync();
         }
 
-        public async Task<Category?> GetByIdAsync(int id)
+        public async Task<Category?> GetByIdAsync(int id, string userId)
         {
-            return await _context.Categories.FindAsync(id);
+            return await _context.Categories.FindOwnedOrSharedAsync(id, userId);
         }
 
-        public async Task<bool> IsDuplicateAsync(Category category)
+        public async Task<bool> IsDuplicateAsync(Category category, string userId)
         {
-            return await _context.Categories.AnyAsync(c => c.Name == category.Name && c.Id != category.Id);
+            return await _context.Categories.OwnedByOrShared(userId).AnyAsync(c => c.Name == category.Name && c.Id != category.Id);
         }
 
-        public async Task UpdateAsync(Category category)
+        public async Task<bool> UpdateAsync(Category category, string userId)
         {
-            _context.Categories.Update(category);
+            Category? existing = await _context.Categories.FindOwnedAsync(category.Id, userId);
+
+            if (existing == null)
+            {
+                return false;
+            }
+
+            existing.Name = category.Name;
+            existing.ColorHex = category.ColorHex;
+
             await _context.SaveChangesAsync();
+            return true;
         }
     }
 }
