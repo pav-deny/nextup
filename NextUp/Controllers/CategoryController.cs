@@ -3,9 +3,11 @@ using NextUp.Models;
 using NextUp.Services.Interfaces;
 using static NextUp.Common.ValidationConstants.CommonCategoryConstants;
 using static NextUp.Common.ErrorMessages;
+using Microsoft.AspNetCore.Authorization;
 
 namespace NextUp.Controllers
 {
+    [Authorize]
     public class CategoryController : BaseController
     {
         private readonly ICategoryService _service;
@@ -28,6 +30,7 @@ namespace NextUp.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Category category)
         {
             if (!ModelState.IsValid)
@@ -64,6 +67,7 @@ namespace NextUp.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, Category category)
         {
             if (id != category.Id || id == GlobalCategoryId) //Global category (id = 1) can't be edited
@@ -112,13 +116,14 @@ namespace NextUp.Controllers
 
         [HttpPost]
         [ActionName("Delete")]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             bool isDeleted = await _service.DeleteAsync(id, UserId);
 
             if (!isDeleted)
             {
-                return BadRequest();
+                return NotFound();
             }
 
             return RedirectToAction(nameof(Index));

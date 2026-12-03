@@ -4,6 +4,7 @@ using NextUp.Data;
 using NextUp.Models;
 using NextUp.Services.Interfaces;
 using static NextUp.Common.OwnershipExtensions;
+using static NextUp.Common.ValidationConstants.CommonCategoryConstants;
 
 namespace NextUp.Services
 {
@@ -25,6 +26,11 @@ namespace NextUp.Services
 
         public async Task<bool> DeleteAsync(int id, string userId)
         {
+            if (id == GlobalCategoryId)
+            {
+                return false;
+            }
+
             Category? category = await _context.Categories.FindOwnedAsync(id, userId);
 
             if (category == null)
