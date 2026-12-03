@@ -1,10 +1,12 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using NextUp.Models;
 using NextUp.Services.Interfaces;
 
 namespace NextUp.Controllers
 {
+    [Authorize]
     public class TaskController : BaseController
     {
         private readonly ITaskService _taskService;
@@ -32,6 +34,7 @@ namespace NextUp.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(TaskItem task, List<int>? tagIds)
         {
             if (!ModelState.IsValid)
@@ -61,6 +64,7 @@ namespace NextUp.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(TaskItem task, int id, List<int>? tagIds)
         {
             if (task.Id != id)
@@ -74,7 +78,13 @@ namespace NextUp.Controllers
                 return View(task);
             }
 
-            await _taskService.UpdateAsync(task, tagIds, UserId);
+            bool isUpdated = await _taskService.UpdateAsync(task, tagIds, UserId);
+
+            if (!isUpdated)
+            {
+                return NotFound();
+            }
+
             return RedirectToAction(nameof(Index));
         }
 
@@ -93,13 +103,14 @@ namespace NextUp.Controllers
 
         [HttpPost]
         [ActionName("Delete")]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             bool isDeleted = await _taskService.DeleteAsync(id, UserId);
 
             if (!isDeleted)
             {
-                return BadRequest();
+                return NotFound();
             }
 
             return RedirectToAction(nameof(Index));
