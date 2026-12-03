@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using NextUp.Models;
 using NextUp.Services.Interfaces;
@@ -6,6 +7,7 @@ using static NextUp.Common.ErrorMessages;
 
 namespace NextUp.Controllers
 {
+    [Authorize]
     public class TagController : BaseController
     {
         private readonly ITagService _tagService;
@@ -39,6 +41,7 @@ namespace NextUp.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Tag tag)
         {
             if (!ModelState.IsValid)
@@ -61,8 +64,6 @@ namespace NextUp.Controllers
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
-            await LoadCategoriesAsync();
-
             Tag? tag = await _tagService.GetByIdAsync(id, UserId);
 
             if (tag == null)
@@ -70,10 +71,13 @@ namespace NextUp.Controllers
                 return NotFound();
             }
 
+            await LoadCategoriesAsync();
+
             return View(tag);
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, Tag tag)
         {
             if (tag.Id != id)
@@ -94,7 +98,13 @@ namespace NextUp.Controllers
                 return View(tag);
             }
 
-            await _tagService.UpdateAsync(tag, UserId);
+            bool isUpdated = await _tagService.UpdateAsync(tag, UserId);
+
+            if (!isUpdated)
+            {
+                return NotFound();
+            }
+
             return RedirectToAction(nameof(Index));
         }
 
@@ -113,13 +123,14 @@ namespace NextUp.Controllers
 
         [HttpPost]
         [ActionName("Delete")]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             bool isDeleted = await _tagService.DeleteAsync(id, UserId);
 
             if (!isDeleted)
             {
-                return BadRequest();
+                return NotFound();
             }
 
             return RedirectToAction(nameof(Index));
