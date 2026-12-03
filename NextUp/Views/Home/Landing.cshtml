@@ -1,0 +1,75 @@
+﻿@{
+    ViewData["Title"] = "A personal planner";
+}
+
+<section class="text-center py-5">
+    <p class="text-uppercase fw-semibold small text-secondary mb-2">A personal planner</p>
+    <h1 class="display-4 fw-bold">School, shifts and everything in between.</h1>
+    <p class="lead mx-auto mt-3" style="max-width: 640px">
+        NextUp puts your exams, work shifts and personal plans on one calendar,
+        with a to-do list and a countdown to whatever comes next.
+    </p>
+    <div class="mt-4">
+        <a class="btn btn-primary btn-lg me-2" asp-area="Identity" asp-page="/Account/Register">Create your account</a>
+        <a class="btn btn-outline-secondary btn-lg" asp-area="Identity" asp-page="/Account/Login">Log in</a>
+    </div>
+    <p class="small text-secondary mt-3">All you need is a username and a password. No email.</p>
+</section>
+
+<section class="py-4">
+    <h2 class="text-center h3 mb-4">Built around a week that isn't 9 to 5</h2>
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 p-3">
+                <h3 class="h5">Day, week or month</h3>
+                <p class="mb-0">Zoom the calendar to what the moment needs. Today is always marked, and one click brings you back to it.</p>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 p-3">
+                <h3 class="h5">Categories and tags that are yours</h3>
+                <p class="mb-0">Name them, color them, reuse them. Everything you create belongs to your account and nobody else sees it.</p>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 p-3">
+                <h3 class="h5">A to-do list that keeps score</h3>
+                <p class="mb-0">Tick things off and watch the percent done climb on your dashboard.</p>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 p-3">
+                <h3 class="h5">Light by day, dark by night</h3>
+                <p class="mb-0">Switch themes any time from the top bar. Your category colors stay recognisable in both.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-4">
+    <h2 class="text-center h3 mb-4">Up and running in a minute</h2>
+    <div class="row g-4 text-center">
+        <div class="col-md-4">
+            <div class="display-6 fw-bold">1</div>
+            <h3 class="h5">Pick a username</h3>
+            <p>Register with a username and password. You are in straight away.</p>
+        </div>
+        <div class="col-md-4">
+            <div class="display-6 fw-bold">2</div>
+            <h3 class="h5">Add what's coming</h3>
+            <p>Give each task a due date, a category and any tags you like.</p>
+        </div>
+        <div class="col-md-4">
+            <div class="display-6 fw-bold">3</div>
+            <h3 class="h5">Open your dashboard</h3>
+            <p>See what's next, what's this week, and how much of your to-do list is done.</p>
+        </div>
+    </div>
+</section>
+
+<section class="text-center py-5">
+    <h2 class="h3">Ready for a calmer week?</h2>
+    <p>Create an account, or log in with the demo account to look around first.</p>
+    <a class="btn btn-primary btn-lg me-2" asp-area="Identity" asp-page="/Account/Register">Create your account</a>
+    <a class="btn btn-outline-secondary btn-lg" asp-area="Identity" asp-page="/Account/Login">Log in</a>
+</section>

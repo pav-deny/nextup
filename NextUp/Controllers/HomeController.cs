@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NextUp.Models;
 using NextUp.Services.Interfaces;
@@ -17,8 +18,14 @@ namespace NextUp.Controllers
             _taskService = taskService;
         }
 
+        [AllowAnonymous]
         public async Task<IActionResult> Index()
         {
+            if (User.Identity?.IsAuthenticated != true)
+            {
+                return View("Landing");
+            }
+
             List<TaskItem> upcoming = (await _taskService.GetAllAsync(UserId)).OrderBy(t => t.DueDateTime).ToList();
 
             return View(upcoming);
