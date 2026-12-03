@@ -1,8 +1,10 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using Azure;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using NextUp.Models;
 using NextUp.Services.Interfaces;
+using static NextUp.Common.ErrorMessages;
 
 namespace NextUp.Controllers
 {
@@ -43,6 +45,13 @@ namespace NextUp.Controllers
                 return View(task);
             }
 
+            if (!await _categoryService.IsUsableAsync(task.CategoryId, UserId))
+            {
+                ModelState.AddModelError(nameof(task.CategoryId), InvalidCategoryMsg);
+                await LoadFormDataAsync();
+                return View(task);
+            }
+
             await _taskService.CreateAsync(task, tagIds, UserId);
             return RedirectToAction(nameof(Index));
         }
@@ -74,6 +83,13 @@ namespace NextUp.Controllers
 
             if (!ModelState.IsValid)
             {
+                await LoadFormDataAsync();
+                return View(task);
+            }
+
+            if (!await _categoryService.IsUsableAsync(task.CategoryId, UserId))
+            {
+                ModelState.AddModelError(nameof(task.CategoryId), InvalidCategoryMsg);
                 await LoadFormDataAsync();
                 return View(task);
             }

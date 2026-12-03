@@ -65,6 +65,11 @@ namespace NextUp.Services
             return await _context.Categories.OwnedByOrShared(userId).AnyAsync(c => c.Name == category.Name && c.Id != category.Id);
         }
 
+        public async Task<bool> IsUsableAsync(int categoryId, string userId)
+        {
+            return await _context.Categories.OwnedByOrShared(userId).AnyAsync(c => c.Id == categoryId);
+        }
+
         public async Task<bool> UpdateAsync(Category category, string userId)
         {
             Category? existing = await _context.Categories.FindOwnedAsync(category.Id, userId);

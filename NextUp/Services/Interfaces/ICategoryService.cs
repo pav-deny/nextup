@@ -10,5 +10,6 @@ namespace NextUp.Services.Interfaces
         Task<bool> UpdateAsync(Category category, string userId);
         Task<bool> DeleteAsync(int id, string userId);
         Task<bool> IsDuplicateAsync(Category category, string userId);
+        Task<bool> IsUsableAsync(int categoryId, string userId);
     }
 }

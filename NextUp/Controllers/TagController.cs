@@ -57,6 +57,13 @@ namespace NextUp.Controllers
                 return View(tag);
             }
 
+            if (!await _categoryService.IsUsableAsync(tag.CategoryId, UserId))
+            {
+                ModelState.AddModelError(nameof(tag.CategoryId), InvalidCategoryMsg);
+                await LoadCategoriesAsync();
+                return View(tag);
+            }
+
             await _tagService.CreateAsync(tag, UserId);
             return RedirectToAction(nameof(Index));
         }
@@ -95,6 +102,13 @@ namespace NextUp.Controllers
             {
                 await LoadCategoriesAsync();
                 ModelState.AddModelError(nameof(tag.Name), DuplicateTagMsg);
+                return View(tag);
+            }
+
+            if (!await _categoryService.IsUsableAsync(tag.CategoryId, UserId))
+            {
+                ModelState.AddModelError(nameof(tag.CategoryId), InvalidCategoryMsg);
+                await LoadCategoriesAsync();
                 return View(tag);
             }
 
