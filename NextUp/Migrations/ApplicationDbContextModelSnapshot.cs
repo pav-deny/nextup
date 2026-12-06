@@ -377,7 +377,7 @@ namespace NextUp.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("ToDo");
+                    b.ToTable("ToDos");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -502,7 +502,7 @@ namespace NextUp.Migrations
                     b.HasOne("NextUp.Models.Category", "Category")
                         .WithMany()
                         .HasForeignKey("CategoryId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("NextUp.Models.ApplicationUser", "User")
