@@ -21,6 +21,7 @@ namespace NextUp.Controllers
 
         public async Task<IActionResult> Index()
         {
+            await LoadCategoriesAsync();
             List<Tag> tags = await _tagService.GetAllAsync(UserId);
             return View(tags);
         }
