@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="400 290 500 590">
+  <defs>
+    <linearGradient id="nuLogo" gradientUnits="userSpaceOnUse" x1="393" y1="474" x2="903" y2="706">
+      <stop offset="0" stop-color="#FF9A00"/>
+      <stop offset="0.25" stop-color="#F2485A"/>
+      <stop offset="0.5" stop-color="#B21FE6"/>
+      <stop offset="0.75" stop-color="#4A38FF"/>
+      <stop offset="1" stop-color="#00A6FF"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#nuLogo)" stroke-width="72" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M443 517 L648 358 L853 517"/>
+    <path d="M443 707 L648 548 L853 707"/>
+  </g>
+  <circle cx="648" cy="784" r="75" fill="url(#nuLogo)"/>
+</svg>
