@@ -1,8 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using NextUp.Models;
 using NextUp.Services.Interfaces;
+using NextUp.ViewModels.ToDo;
 using static NextUp.Common.ErrorMessages;
 
 namespace NextUp.Controllers
@@ -19,78 +18,80 @@ namespace NextUp.Controllers
             _categoryService = categoryService;
         }
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(ToDoCompletionFilter completionFilter = ToDoCompletionFilter.Open)
         {
-            await LoadCategoriesAsync();
-            List<ToDo> toDos = await _toDoService.GetAlLAsync(UserId);
-            return View(toDos);
+            ToDoListViewModel model = await _toDoService.GetListAsync(UserId, completionFilter);
+            model.Form.Categories = await _categoryService.GetCategoryOptionsAsync(UserId);
+            return View(model);
         }
 
         [HttpGet]
         public async Task<IActionResult> Create()
         {
-            await LoadCategoriesAsync();
-            return View();
+            ToDoFormViewModel form = new ToDoFormViewModel
+            {
+                Categories = await _categoryService.GetCategoryOptionsAsync(UserId)
+            };
+
+            return View(form);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(ToDo toDo)
+        public async Task<IActionResult> Create(ToDoFormViewModel form)
         {
+            if (!await _categoryService.IsUsableAsync(form.CategoryId, UserId))
+            {
+                ModelState.AddModelError(nameof(form.CategoryId), InvalidCategoryMsg);
+            }
+
             if (!ModelState.IsValid)
             {
-                await LoadCategoriesAsync();
-                return View(toDo);
+                ToDoListViewModel model = await _toDoService.GetListAsync(UserId, ToDoCompletionFilter.Open);
+                model.Form = form;
+                model.Form.Categories = await _categoryService.GetCategoryOptionsAsync(UserId);
+                return View("Index", model);
             }
 
-            if (!await _categoryService.IsUsableAsync(toDo.CategoryId, UserId))
-            {
-                ModelState.AddModelError(nameof(toDo.CategoryId), InvalidCategoryMsg);
-                await LoadCategoriesAsync();
-                return View(toDo);
-            }
-
-            await _toDoService.CreateAsync(toDo, UserId);
+            await _toDoService.CreateAsync(form, UserId);
             return RedirectToAction(nameof(Index));
         }
 
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
-            ToDo? toDo = await _toDoService.GetByIdAsync(id, UserId);
+            ToDoFormViewModel? form = await _toDoService.GetFormAsync(id, UserId);
 
-            if (toDo == null)
+            if (form == null)
             {
                 return NotFound();
             }
 
-            await LoadCategoriesAsync();
-            return View(toDo);
+            form.Categories = await _categoryService.GetCategoryOptionsAsync(UserId);
+            return View(form);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, ToDo toDo)
+        public async Task<IActionResult> Edit(int id, ToDoFormViewModel form)
         {
-            if (toDo.Id != id)
+            if (form.Id != id)
             {
                 return BadRequest();
             }
 
+            if (!await _categoryService.IsUsableAsync(form.CategoryId, UserId))
+            {
+                ModelState.AddModelError(nameof(form.CategoryId), InvalidCategoryMsg);
+            }
+
             if (!ModelState.IsValid)
             {
-                await LoadCategoriesAsync();
-                return View(toDo);
+                form.Categories = await _categoryService.GetCategoryOptionsAsync(UserId);
+                return View(form);
             }
 
-            if (!await _categoryService.IsUsableAsync(toDo.CategoryId, UserId))
-            {
-                ModelState.AddModelError(nameof(toDo.CategoryId), InvalidCategoryMsg);
-                await LoadCategoriesAsync();
-                return View(toDo);
-            }
-
-            bool isUpdated = await _toDoService.UpdateAsync(toDo, UserId);
+            bool isUpdated = await _toDoService.UpdateAsync(form, UserId);
 
             if (!isUpdated)
             {
@@ -103,15 +104,14 @@ namespace NextUp.Controllers
         [HttpGet]
         public async Task<IActionResult> Delete(int id)
         {
-            ToDo? toDo = await _toDoService.GetByIdAsync(id, UserId);
+            ToDoFormViewModel? form = await _toDoService.GetFormAsync(id, UserId);
 
-            if (toDo == null)
+            if (form == null)
             {
                 return NotFound();
             }
 
-            await LoadCategoriesAsync();
-            return View(toDo);
+            return View(form);
         }
 
         [HttpPost]
@@ -141,12 +141,6 @@ namespace NextUp.Controllers
             }
 
             return RedirectToAction(nameof(Index));
-        }
-
-        private async Task LoadCategoriesAsync()
-        {
-            List<Category> categories = await _categoryService.GetAllAsync(UserId);
-            ViewBag.Categories = new SelectList(categories, "Id", "Name");
         }
     }
 }

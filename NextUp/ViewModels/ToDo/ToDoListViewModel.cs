@@ -5,15 +5,16 @@
         public IEnumerable<ToDoItemViewModel> Items { get; set; } = new List<ToDoItemViewModel>();
         public ToDoCompletionFilter CompletionFilter { get; set; } = ToDoCompletionFilter.Open;
 
-        public int DoneCount => Items.Where(i => i.IsCompleted).Count();
-        public int TotalCount => Items.Count();
+        public int DoneCount { get; set; }
+        public int TotalCount { get; set; }
         public int DonePercent => (int)Math.Round((DoneCount / TotalCount) * 100M); //M makes the 100 a decimal
 
         public IEnumerable<CategoryCountViewModel> OpenByCategory { get; set; } = new List<CategoryCountViewModel>();
+        public ToDoFormViewModel Form { get; set; } = new();
     }
 
     public enum ToDoCompletionFilter
-    { 
+    {
         All,
         Open,
         Done

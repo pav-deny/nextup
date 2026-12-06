@@ -3,6 +3,7 @@ using NextUp.Common;
 using NextUp.Data;
 using NextUp.Models;
 using NextUp.Services.Interfaces;
+using NextUp.ViewModels;
 using static NextUp.Common.OwnershipExtensions;
 using static NextUp.Common.ValidationConstants.CommonCategoryConstants;
 
@@ -58,6 +59,18 @@ namespace NextUp.Services
         public async Task<Category?> GetByIdAsync(int id, string userId)
         {
             return await _context.Categories.FindOwnedOrSharedAsync(id, userId);
+        }
+
+        public async Task<IEnumerable<CategoryOptionViewModel>> GetCategoryOptionsAsync(string userId)
+        {
+            return await _context.Categories
+                .OwnedByOrShared(userId)
+                .OrderBy(c => c.Name)
+                .Select(c => new CategoryOptionViewModel
+                {
+                    Id = c.Id,
+                    Name = c.Name
+                }).ToListAsync();
         }
 
         public async Task<bool> IsDuplicateAsync(Category category, string userId)
