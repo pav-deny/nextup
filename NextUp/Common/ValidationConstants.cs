@@ -38,5 +38,10 @@
         {
             public const string InvalidLoginErrMsg = "Invalid username or password!";
         }
+
+        public static class ToDoConstants
+        {
+            public const int MaxTitleLength = 100;
+        }
     }
 }

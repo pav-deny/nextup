@@ -10,6 +10,7 @@ namespace NextUp.Data
         public DbSet<Tag> Tags { get; set; }
         public DbSet<TaskItem> Tasks { get; set; }
         public DbSet<TaskTag> TaskTags { get; set; }
+        public DbSet<ToDo> ToDos { get; set; } 
 
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
         {
@@ -33,6 +34,11 @@ namespace NextUp.Data
                 .HasOne(tt => tt.Tag)
                 .WithMany(t => t.TaskTags)
                 .HasForeignKey(tt => tt.TagId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<ToDo>()
+                .HasOne(td => td.Category)
+                .WithMany()
                 .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Category>().HasData(
