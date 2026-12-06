@@ -2,10 +2,11 @@
 using System.ComponentModel.DataAnnotations.Schema;
 using static NextUp.Common.ValidationConstants.ToDoConstants;
 using static NextUp.Common.ValidationConstants.CommonCategoryConstants;
+using NextUp.Common.Interfaces;
 
 namespace NextUp.Models
 {
-    public class ToDo
+    public class ToDo : IUserOwned, IEntity
     {
         [Key]
         public int Id { get; set; }
