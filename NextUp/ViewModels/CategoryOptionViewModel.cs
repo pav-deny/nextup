@@ -1,4 +1,4 @@
-﻿namespace NextUp.ViewModels.Tag
+﻿namespace NextUp.ViewModels
 {
     public class CategoryOptionViewModel
     {
