@@ -8,7 +8,7 @@ namespace NextUp.Services.Interfaces
         Task<ToDo> GetByIdAsync(int id, string userId);
         Task CreateAsync(ToDo toDo, string userId);
         Task<bool> UpdateAsync(ToDo toDo, string userId);
-        Task ToggleAsync(int id, string userId);
+        Task<bool> ToggleAsync(int id, string userId);
         Task<bool> DeleteAsync(int id, string userId);
     }
 }
