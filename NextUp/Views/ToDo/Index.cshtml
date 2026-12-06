@@ -1,0 +1,39 @@
+@model List<NextUp.Models.ToDo>
+
+<h1>To-do</h1>
+
+<form asp-action="Create" method="post" class="row g-2 mb-4">
+    <div class="col-md-6">
+        <input name="Title" class="form-control" placeholder="What needs doing?" required />
+    </div>
+    <div class="col-md-4">
+        <select name="CategoryId" class="form-select" asp-items="ViewBag.Categories"></select>
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-primary w-100">Add</button>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Nothing here yet. Add your first to-do above.</p>
+}
+else
+{
+    <ul class="list-group">
+        @foreach (var item in Model)
+        {
+            <li class="list-group-item d-flex align-items-center gap-3">
+                <form asp-action="Toggle" asp-route-id="@item.Id" method="post">
+                    <button type="submit" class="btn btn-sm @(item.IsCompleted ? "btn-success" : "btn-outline-secondary")">
+                        @(item.IsCompleted ? "Done" : "Open")
+                    </button>
+                </form>
+                <span class="flex-grow-1 @(item.IsCompleted ? "text-decoration-line-through text-muted" : "")">@item.Title</span>
+                <span class="badge bg-secondary">@item.Category.Name</span>
+                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+            </li>
+        }
+    </ul>
+}
