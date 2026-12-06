@@ -1,5 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using static NextUp.Common.ValidationConstants.ToDoConstants;
+using static NextUp.Common.ValidationConstants.CommonCategoryConstants;
 
 namespace NextUp.Models
 {
@@ -21,5 +23,12 @@ namespace NextUp.Models
         public string UserId { get; set; } = null!;
 
         public ApplicationUser? User { get; set; }
+
+        [ForeignKey(nameof(Category))]
+        [Range(MinCategoryId, MaxCategoryId, ErrorMessage = CategoryIdErrMsg)]
+        public int CategoryId { get; set; }
+
+        public Category? Category { get; set; }
+
     }
 }
