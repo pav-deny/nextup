@@ -3,6 +3,8 @@ using System.ComponentModel.DataAnnotations.Schema;
 using static NextUp.Common.ValidationConstants.ToDoConstants;
 using static NextUp.Common.ValidationConstants.CommonCategoryConstants;
 using NextUp.Common.Interfaces;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 
 namespace NextUp.Models
 {
@@ -21,6 +23,8 @@ namespace NextUp.Models
         public DateTime CreatedDate { get; set; }
 
         [Required]
+        [BindNever]
+        [ValidateNever]
         public string UserId { get; set; } = null!;
 
         public ApplicationUser? User { get; set; }
