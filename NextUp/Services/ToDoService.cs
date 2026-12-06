@@ -11,6 +11,11 @@ namespace NextUp.Services
     {
         private readonly ApplicationDbContext _context;
 
+        public ToDoService(ApplicationDbContext context)
+        {
+            _context = context;
+        }
+
         public async Task CreateAsync(ToDo toDo, string userId)
         {
             toDo.UserId = userId;
