@@ -11,7 +11,7 @@ namespace NextUp.Services.Interfaces
         Task<bool> UpdateAsync(Tag tag, string userId);
         Task<bool> DeleteAsync(int id, string userId);
         Task<bool> IsDuplicateAsync(Tag tag, string userId);
-        Task<bool> IsUsableAsync(List<int> tagIds, string userId);
+        Task<bool> AreUsableAsync(List<int> tagIds, string userId);
         Task<IEnumerable<TagOptionViewModel>> GetTagOptionsAsync(string userId);
     }
 }

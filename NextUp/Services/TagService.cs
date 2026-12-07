@@ -81,7 +81,7 @@ namespace NextUp.Services
                 }).ToListAsync();
         }
 
-        public async Task<bool> IsUsableAsync(List<int> tagIds, string userId)
+        public async Task<bool> AreUsableAsync(List<int> tagIds, string userId)
         {
             List<int> distinct = tagIds.Distinct().ToList();
 

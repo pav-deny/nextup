@@ -18,7 +18,7 @@ namespace NextUp.ViewModels.TaskItem
         public DateTime? DueDateTime { get; set; }
 
         public int CategoryId { get; set; }
-        public IEnumerable<int> SelectedTagIds { get; set; } = new List<int>();
+        public List<int> SelectedTagIds { get; set; } = new List<int>();
         public IEnumerable<CategoryOptionViewModel> Categories { get; set; } = new List<CategoryOptionViewModel>();
         public IEnumerable<TagOptionViewModel> Tags { get; set; } = new List<TagOptionViewModel>();
     }
