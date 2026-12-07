@@ -1,4 +1,5 @@
 ﻿using NextUp.Models;
+using NextUp.ViewModels;
 
 namespace NextUp.Services.Interfaces
 {
@@ -10,5 +11,6 @@ namespace NextUp.Services.Interfaces
         Task<bool> UpdateAsync(Tag tag, string userId);
         Task<bool> DeleteAsync(int id, string userId);
         Task<bool> IsDuplicateAsync(Tag tag, string userId);
+        Task<IEnumerable<TagOptionViewModel>> GetTagOptionsAsync(string userId);
     }
 }
