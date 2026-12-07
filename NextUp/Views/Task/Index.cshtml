@@ -1,103 +1,153 @@
-@using static NextUp.Common.ValidationConstants.CommonCategoryConstants
-@model IEnumerable<NextUp.Models.TaskItem>
+@model NextUp.ViewModels.TaskItem.TaskListViewModel
+@using NextUp.ViewModels.TaskItem
 
 @{
     ViewData["Title"] = "Tasks";
+    TaskDueFilter[] whens = { TaskDueFilter.Upcoming, TaskDueFilter.Passed, TaskDueFilter.All };
+
+    int from = Model.TotalItems == 0 ? 0 : (Model.CurrentPage - 1) * Model.PageSize + 1;
+    int to = Math.Min(Model.TotalItems, Model.CurrentPage * Model.PageSize);
+
+    string Relative(DateTime due)
+    {
+        int days = (due.Date - DateTime.Today).Days;
+
+        if (due < DateTime.Now)
+        {
+            if (days == 0) return "Earlier today";
+            if (days == -1) return "Yesterday";
+            return $"{-days} days ago";
+        }
+
+        if (days == 0) return "Today";
+        if (days == 1) return "Tomorrow";
+        return $"in {days} days";
+    }
 }
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="mb-0">Tasks</h1>
-    <a class="btn btn-gradient" asp-action="Create">New task</a>
+<div class="tl-head">
+    <div>
+        <h1 class="tl-title">Tasks</h1>
+        <p class="tl-count">@Model.TotalItems @(Model.TotalItems == 1 ? "task" : "tasks")</p>
+    </div>
+    <a asp-action="Create" class="nu-btn tl-new">+ New task</a>
 </div>
 
-<div class="table-responsive">
-    <table class="table table-nextup align-middle mb-0">
-        <thead>
-            <tr>
-                <th scope="col">Title</th>
-                <th scope="col" class="d-none d-md-table-cell">Category</th>
-                <th scope="col" class="d-none d-md-table-cell">Tags</th>
-                <th scope="col">Due</th>
-                <th scope="col" class="text-end">Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var item in Model)
+<section class="tl-filters" aria-label="Search and filters">
+    <form method="get" asp-action="Index" class="tl-searchrow">
+        <input type="hidden" name="categoryId" value="@Model.CategoryId" />
+        <input type="hidden" name="dueFilter" value="@Model.DueFilter" />
+
+        <div class="tl-search">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+            <input type="search" name="search" value="@Model.Search" placeholder="Search by title" aria-label="Search tasks" />
+        </div>
+
+        <select name="tagId" class="tl-select" aria-label="Filter by tag" onchange="this.form.submit()">
+            <option value="">All tags</option>
+            @foreach (var tag in Model.Tags)
             {
-                <tr>
-                    <td>@item.Title</td>
-                    <td class="d-none d-md-table-cell">
-                        <span class="category-chip">
-                            <span class="category-dot" style="background:@item.Category?.ColorHex"></span>
-                            @item.Category?.Name
-                        </span>
-                    </td>
-                    <td class="d-none d-md-table-cell">
-                        <div class="d-flex flex-wrap gap-1">
-                            @foreach (var tt in item.TaskTags)
-                            {
-                                <span class="tag-pill @(tt.Tag.CategoryId == GlobalCategoryId ? "is-global" : "")"
-                                      title="@(tt.Tag.CategoryId == GlobalCategoryId ? "Global tag" : "")">@tt.Tag.Name</span>
-                            }
-                        </div>
-                    </td>
-                    <td>@item.DueDateTime.ToString("dd.MM.yyyy, HH:mm")</td>
-                    <td>
-                        <div class="d-flex justify-content-end gap-2">
-                            <button type="button" class="btn btn-sm btn-action"
-                                    data-bs-toggle="collapse" data-bs-target="#details-@item.Id"
-                                    aria-expanded="false">
-                                Details
-                            </button>
-                            <a class="btn btn-sm btn-action btn-icon" asp-action="Edit" asp-route-id="@item.Id"
-                               title="Edit" aria-label="Edit">
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <path d="M12 20h9" />
-                                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
-                                </svg>
-                            </a>
-                            <a class="btn btn-sm btn-action btn-action-danger btn-icon" asp-action="Delete" asp-route-id="@item.Id"
-                               title="Delete" aria-label="Delete">
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <path d="M3 6h18" />
-                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                                    <path d="M10 11v6" />
-                                    <path d="M14 11v6" />
-                                </svg>
-                            </a>
-                        </div>
-                    </td>
-                </tr>
-                <tr class="collapse" id="details-@item.Id">
-                    <td colspan="5">
-                        <div class="d-md-none d-flex flex-wrap align-items-center gap-2 mb-2">
-                            <span class="category-chip">
-                                <span class="category-dot" style="background:@item.Category?.ColorHex"></span>
-                                @item.Category?.Name
-                            </span>
-                            @foreach (var tt in item.TaskTags)
-                            {
-                                <span class="tag-pill @(tt.Tag.CategoryId == 1 ? "is-global" : "")">@tt.Tag.Name</span>
-                            }
-                        </div>
-
-                        <div class="cell-muted small mb-2">
-                            Created: @item.CreatedOn.ToLocalTime().ToString("dd.MM.yyyy, HH:mm")
-                            <span class="mx-2">|</span>
-                            Updated:
-                            @(item.EditedOn == item.CreatedOn ? "Never" : item.EditedOn.ToLocalTime().ToString("dd.MM.yyyy, HH:mm"))
-                        </div>
-                        @if (!string.IsNullOrWhiteSpace(item.Notes))
-                        {
-                            <div class="cell-muted">@item.Notes</div>
-                        }
-                        else
-                        {
-                            <div class="cell-muted fst-italic">No notes.</div>
-                        }
-                    </td>
-                </tr>
+                <option value="@tag.Id" selected="@(Model.TagId == tag.Id)">#@tag.Name</option>
             }
-        </tbody>
-    </table>
-</div>
+        </select>
+    </form>
+
+    <div class="tl-row">
+        <div class="tl-cats" role="group" aria-label="Category">
+            <a asp-action="Index" asp-route-search="@Model.Search" asp-route-tagId="@Model.TagId" asp-route-dueFilter="@Model.DueFilter"
+               class="tl-cat @(Model.CategoryId == null ? "tl-on" : "")">All</a>
+            @foreach (var c in Model.Categories)
+            {
+                <a asp-action="Index" asp-route-search="@Model.Search" asp-route-categoryId="@c.Id" asp-route-tagId="@Model.TagId" asp-route-dueFilter="@Model.DueFilter"
+                   class="tl-cat @(Model.CategoryId == c.Id ? "tl-on" : "")">@c.Name</a>
+            }
+        </div>
+
+        <div class="tl-when" role="group" aria-label="When">
+            @foreach (TaskDueFilter f in whens)
+            {
+                <a asp-action="Index" asp-route-search="@Model.Search" asp-route-categoryId="@Model.CategoryId" asp-route-tagId="@Model.TagId" asp-route-dueFilter="@f"
+                   class="tl-w @(Model.DueFilter == f ? "tl-w-on" : "")">@(f == TaskDueFilter.Passed ? "Past" : f.ToString())</a>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="tl-list" aria-label="Task list">
+    @foreach (var task in Model.Items)
+    {
+        bool isPast = task.DueDateTime < DateTime.Now;
+
+        <article class="tl-card">
+            <div class="tl-main">
+                <div class="tl-name @(isPast ? "tl-muted" : "")">@task.Title</div>
+                <div class="tl-chips">
+                    <span class="tl-catchip" style="--c:@task.CategoryColor">@task.CategoryName</span>
+                    @foreach (string tag in task.TagNames)
+                    {
+                        <span class="tl-tag">#@tag</span>
+                    }
+                </div>
+            </div>
+
+            <div class="tl-due">
+                <div class="tl-due-date">@task.DueDateTime.ToString("dddd, dd.MM HH:mm", System.Globalization.CultureInfo.InvariantCulture)</div>
+                <div class="tl-rel @(isPast ? "tl-muted" : "")">@Relative(task.DueDateTime)</div>
+            </div>
+
+            <div class="tl-actions">
+                <a asp-action="Edit" asp-route-id="@task.Id" class="tl-icon" aria-label="Edit @task.Title"><partial name="Icons/_Edit" /></a>
+                <a asp-action="Delete" asp-route-id="@task.Id" class="tl-icon tl-icon-dg" aria-label="Delete @task.Title"><partial name="Icons/_Trash" /></a>
+            </div>
+        </article>
+    }
+
+    @if (!Model.Items.Any())
+    {
+        <div class="tl-empty">
+            <div class="tl-empty-title">No tasks match</div>
+            <p>Try a different search or clear the filters.</p>
+            <a asp-action="Index" asp-route-dueFilter="All" class="nu-btn">Clear filters</a>
+        </div>
+    }
+</section>
+
+@if (Model.TotalPages > 1)
+{
+    <nav class="tl-pager" aria-label="Pagination">
+        <span class="tl-muted">Showing @from to @to of @Model.TotalItems</span>
+
+        <div class="tl-pages">
+            @if (Model.HasPrevious)
+            {
+                <a asp-action="Index" asp-route-search="@Model.Search" asp-route-categoryId="@Model.CategoryId" asp-route-tagId="@Model.TagId"
+                   asp-route-dueFilter="@Model.DueFilter" asp-route-page="@(Model.CurrentPage - 1)" class="tl-page" aria-label="Previous page">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
+                </a>
+            }
+            else
+            {
+                <span class="tl-page tl-off"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7" /></svg></span>
+            }
+
+            @for (int p = 1; p <= Model.TotalPages; p++)
+            {
+                <a asp-action="Index" asp-route-search="@Model.Search" asp-route-categoryId="@Model.CategoryId" asp-route-tagId="@Model.TagId"
+                   asp-route-dueFilter="@Model.DueFilter" asp-route-page="@p" aria-label="Page @p"
+                   class="tl-page @(p == Model.CurrentPage ? "tl-page-on" : "")">@p</a>
+            }
+
+            @if (Model.HasNext)
+            {
+                <a asp-action="Index" asp-route-search="@Model.Search" asp-route-categoryId="@Model.CategoryId" asp-route-tagId="@Model.TagId"
+                   asp-route-dueFilter="@Model.DueFilter" asp-route-page="@(Model.CurrentPage + 1)" class="tl-page" aria-label="Next page">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7" /></svg>
+                </a>
+            }
+            else
+            {
+                <span class="tl-page tl-off"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7" /></svg></span>
+            }
+        </div>
+    </nav>
+}
