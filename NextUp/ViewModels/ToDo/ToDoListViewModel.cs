@@ -7,7 +7,9 @@
 
         public int DoneCount { get; set; }
         public int TotalCount { get; set; }
-        public int DonePercent => (int)Math.Round((DoneCount / TotalCount) * 100M); //M makes the 100 a decimal
+        public int DonePercent => TotalCount == 0 
+            ? 0 
+            :(int)Math.Round(DoneCount * 100M / TotalCount); //M makes the 100 a decimal
 
         public IEnumerable<CategoryCountViewModel> OpenByCategory { get; set; } = new List<CategoryCountViewModel>();
         public ToDoFormViewModel Form { get; set; } = new();
