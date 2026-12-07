@@ -94,10 +94,9 @@
                 <div class="tl-due-date">@task.DueDateTime.ToString("dddd, dd.MM HH:mm", System.Globalization.CultureInfo.InvariantCulture)</div>
                 <div class="tl-rel @(isPast ? "tl-muted" : "")">@Relative(task.DueDateTime)</div>
             </div>
-
-            <div class="tl-actions">
-                <a asp-action="Edit" asp-route-id="@task.Id" class="tl-icon" aria-label="Edit @task.Title"><partial name="Icons/_Edit" /></a>
-                <a asp-action="Delete" asp-route-id="@task.Id" class="tl-icon tl-icon-dg" aria-label="Delete @task.Title"><partial name="Icons/_Trash" /></a>
+            <div class="td-actions">
+                <a asp-action="Edit" asp-route-id="@task.Id" class="td-icon" aria-label="Edit @task.Title"><partial name="Icons/_Edit" /></a>
+                <a asp-action="Delete" asp-route-id="@task.Id" class="td-icon td-icon-danger" aria-label="Delete @task.Title"><partial name="Icons/_Trash" /></a>
             </div>
         </article>
     }

@@ -1,14 +1,23 @@
 @model NextUp.ViewModels.ToDo.ToDoFormViewModel
+
 @{
     ViewData["Title"] = "Delete to-do";
 }
 
-<h1 class="td-title">Delete to-do</h1>
+<div class="td-form-card">
+    <h1 class="tk-title">Delete to-do?</h1>
+    <p class="tk-muted">This can't be undone.</p>
 
-<section class="td-card td-form-card">
-    <p>Delete <strong>@Model.Title</strong>? This can't be undone.</p>
-    <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="td-form-actions">
-        <button type="submit" class="nu-btn border-0">Delete</button>
-        <a asp-action="Index" class="td-cancel">Cancel</a>
+    <div class="tk-card tk-confirm">
+        <div class="tk-main">
+            <div class="tk-name">@Model.Title</div>
+        </div>
+    </div>
+
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+        <div class="td-form-actions">
+            <button type="submit" class="nu-btn">Delete</button>
+            <a asp-action="Index" class="td-cancel">Cancel</a>
+        </div>
     </form>
-</section>
+</div>
