@@ -2,74 +2,122 @@
     ViewData["Title"] = "A personal planner";
 }
 
-<section class="text-center py-5">
-    <p class="text-uppercase fw-semibold small text-secondary mb-2">A personal planner</p>
-    <h1 class="display-4 fw-bold">School, shifts and everything in between.</h1>
-    <p class="lead mx-auto mt-3" style="max-width: 640px">
-        NextUp puts your exams, work shifts and personal plans on one calendar,
-        with a to-do list and a countdown to whatever comes next.
-    </p>
-    <div class="mt-4">
-        <a class="btn btn-primary btn-lg me-2" asp-area="Identity" asp-page="/Account/Register">Create your account</a>
-        <a class="btn btn-outline-secondary btn-lg" asp-area="Identity" asp-page="/Account/Login">Log in</a>
-    </div>
-    <p class="small text-secondary mt-3">All you need is a username and a password. No email.</p>
-</section>
+<div class="lp">
 
-<section class="py-4">
-    <h2 class="text-center h3 mb-4">Built around a week that isn't 9 to 5</h2>
-    <div class="row g-4">
-        <div class="col-md-6 col-lg-3">
-            <div class="card h-100 p-3">
-                <h3 class="h5">Day, week or month</h3>
-                <p class="mb-0">Zoom the calendar to what the moment needs. Today is always marked, and one click brings you back to it.</p>
+    <section class="lp-hero">
+        <div class="lp-hero-text">
+            <div class="lp-eyebrow">A PERSONAL PLANNER</div>
+            <h1 class="lp-h1">School, shifts and everything in between.</h1>
+            <p class="lp-lead">NextUp puts your exams, work shifts and personal plans on one calendar, with a to-do list and a countdown to whatever comes next.</p>
+            <div class="lp-actions">
+                <a asp-controller="Account" asp-action="Register" class="nu-btn lp-btn lp-btn-main">Create your account</a>
+                <a asp-controller="Account" asp-action="Login" class="lp-btn lp-btn-ghost">Log in</a>
             </div>
         </div>
-        <div class="col-md-6 col-lg-3">
-            <div class="card h-100 p-3">
-                <h3 class="h5">Categories and tags that are yours</h3>
-                <p class="mb-0">Name them, color them, reuse them. Everything you create belongs to your account and nobody else sees it.</p>
-            </div>
-        </div>
-        <div class="col-md-6 col-lg-3">
-            <div class="card h-100 p-3">
-                <h3 class="h5">A to-do list that keeps score</h3>
-                <p class="mb-0">Tick things off and watch the percent done climb on your dashboard.</p>
-            </div>
-        </div>
-        <div class="col-md-6 col-lg-3">
-            <div class="card h-100 p-3">
-                <h3 class="h5">Light by day, dark by night</h3>
-                <p class="mb-0">Switch themes any time from the top bar. Your category colors stay recognisable in both.</p>
-            </div>
-        </div>
-    </div>
-</section>
 
-<section class="py-4">
-    <h2 class="text-center h3 mb-4">Up and running in a minute</h2>
-    <div class="row g-4 text-center">
-        <div class="col-md-4">
-            <div class="display-6 fw-bold">1</div>
-            <h3 class="h5">Pick a username</h3>
-            <p>Register with a username and password. You are in straight away.</p>
-        </div>
-        <div class="col-md-4">
-            <div class="display-6 fw-bold">2</div>
-            <h3 class="h5">Add what's coming</h3>
-            <p>Give each task a due date, a category and any tags you like.</p>
-        </div>
-        <div class="col-md-4">
-            <div class="display-6 fw-bold">3</div>
-            <h3 class="h5">Open your dashboard</h3>
-            <p>See what's next, what's this week, and how much of your to-do list is done.</p>
-        </div>
-    </div>
-</section>
+        <div class="lp-hero-cards">
+            <section class="lp-next" aria-label="Preview: next up">
+                <div class="lp-next-label">NEXT UP</div>
+                <div class="lp-next-line"><span class="lp-next-title">Exam: Geo M1</span> tomorrow, 4th period</div>
+                <div class="lp-count">
+                    <span class="lp-count-small">in</span>
+                    <span class="lp-count-num">16</span><span class="lp-count-small lp-count-gap">h</span>
+                    <span class="lp-count-num">36</span><span class="lp-count-small">m</span>
+                </div>
+                <div class="lp-next-bar" aria-hidden="true"><div style="width:62%"></div></div>
+            </section>
 
-<section class="text-center py-5">
-    <h2 class="h3">Ready for a calmer week?</h2>
-    <p>Create an account, or log in with the demo account to look around first.</p>
-    <a class="btn btn-primary btn-lg me-2" asp-area="Identity" asp-page="/Account/Register">Create your account</a>
-    <a class="btn btn-outline-secondary btn-lg" asp-area="Identity" asp-page="/Account/Login">Log in</a>
-</section>
+            <section class="lp-week" aria-label="Preview: this week">
+                <div class="lp-label">THIS WEEK</div>
+                <div class="lp-days">
+                    <div class="lp-day"><span class="lp-day-name">Mon</span><span class="lp-day-num">23</span><span class="lp-dots"><i class="lp-dot lp-dot-w"></i><i class="lp-dot lp-dot-s"></i></span></div>
+                    <div class="lp-day"><span class="lp-day-name">Tue</span><span class="lp-day-num">24</span><span class="lp-dots"><i class="lp-dot lp-dot-s"></i></span></div>
+                    <div class="lp-day lp-day-on"><span class="lp-day-name">Wed</span><span class="lp-day-num">25</span><span class="lp-dots"><i class="lp-dot lp-dot-s"></i></span></div>
+                    <div class="lp-day"><span class="lp-day-name">Thu</span><span class="lp-day-num">26</span><span class="lp-dots"><i class="lp-dot lp-dot-w"></i></span></div>
+                    <div class="lp-day"><span class="lp-day-name">Fri</span><span class="lp-day-num">27</span><span class="lp-dots"><i class="lp-dot lp-dot-s"></i><i class="lp-dot lp-dot-w"></i></span></div>
+                    <div class="lp-day"><span class="lp-day-name">Sat</span><span class="lp-day-num">28</span><span class="lp-dots"><i class="lp-dot lp-dot-p"></i></span></div>
+                    <div class="lp-day"><span class="lp-day-name">Sun</span><span class="lp-day-num">29</span><span class="lp-dots"></span></div>
+                </div>
+            </section>
+        </div>
+    </section>
+
+    <section class="lp-section" aria-labelledby="features">
+        <h2 id="features" class="lp-h2">Built around a week that isn't 9 to 5</h2>
+        <div class="lp-grid">
+
+            <article class="lp-card">
+                <div class="lp-seg" role="group" aria-label="Example: calendar views">
+                    <span>Day</span><span class="lp-seg-on">Week</span><span>Month</span>
+                </div>
+                <h3 class="lp-h3">Day, week or month</h3>
+                <p class="lp-p">Zoom the calendar to what the moment needs. Today is always marked, and one click brings you back to it.</p>
+            </article>
+
+            <article class="lp-card">
+                <div class="lp-chips">
+                    <span class="lp-chip lp-chip-s">School</span>
+                    <span class="lp-chip lp-chip-w">Work</span>
+                    <span class="lp-chip lp-chip-p">Personal</span>
+                    <span class="lp-chip lp-chip-own">+ Your own</span>
+                </div>
+                <h3 class="lp-h3">Categories and tags that are yours</h3>
+                <p class="lp-p">Name them, color them, reuse them. Everything you create belongs to your account and nobody else sees it.</p>
+            </article>
+
+            <article class="lp-card">
+                <div class="lp-todo">
+                    <span class="lp-tick"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#06382a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
+                    <span class="lp-struck">Request Saturday off</span>
+                    <span class="lp-pct">25%</span>
+                </div>
+                <div class="lp-bar" aria-hidden="true"><div style="width:25%"></div></div>
+                <h3 class="lp-h3">A to-do list that keeps score</h3>
+                <p class="lp-p">Tick things off and watch the percent done climb on your dashboard.</p>
+            </article>
+
+        </div>
+    </section>
+
+    <section class="lp-themes" aria-labelledby="themes">
+        <div class="lp-themes-text">
+            <h2 id="themes" class="lp-h2">Light by day, dark by night</h2>
+            <p class="lp-p lp-themes-p">Switch themes any time from the top bar. Your category colors stay recognisable in both.</p>
+        </div>
+        <div class="lp-themes-cards">
+            <div class="lp-sample lp-sample-light" role="img" aria-label="Light theme sample">
+                <span class="lp-sample-label">LIGHT</span>
+                <span class="lp-pill" style="background:#FFEBDD;color:#9F450C">Exam: Geo M1</span>
+                <span class="lp-pill" style="background:#E6EBFF;color:#3248B8">Closing shift</span>
+                <span class="lp-pill" style="background:#DDF7EE;color:#0F6E51">Gym</span>
+            </div>
+            <div class="lp-sample lp-sample-dark" role="img" aria-label="Dark theme sample">
+                <span class="lp-sample-label">DARK</span>
+                <span class="lp-pill" style="background:rgba(249,138,87,.18);color:#FFB48C">Exam: Geo M1</span>
+                <span class="lp-pill" style="background:rgba(76,110,245,.26);color:#B4C1FF">Closing shift</span>
+                <span class="lp-pill" style="background:rgba(47,203,150,.18);color:#6FE3B8">Gym</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="lp-section" aria-labelledby="how">
+        <h2 id="how" class="lp-h2">Up and running in a minute</h2>
+        <ol class="lp-steps">
+            <li><span class="lp-step-n">1</span><span class="lp-step-t">Pick a username</span><span class="lp-p">Register with a username and password. You are in straight away.</span></li>
+            <li><span class="lp-step-n">2</span><span class="lp-step-t">Add what's coming</span><span class="lp-p">Give each task a due date, a category and any tags you like.</span></li>
+            <li><span class="lp-step-n">3</span><span class="lp-step-t">Open your dashboard</span><span class="lp-p">See what's next, what's this week, and how much of your to-do list is done.</span></li>
+        </ol>
+    </section>
+
+    <section class="lp-cta">
+        <div class="lp-cta-text">
+            <h2 class="lp-h2 lp-cta-h">Ready for a calmer week?</h2>
+            <p class="lp-cta-p">Create an account, or log in with the demo account to look around first.</p>
+        </div>
+        <div class="lp-actions">
+            <a asp-controller="Account" asp-action="Register" class="nu-btn lp-btn lp-btn-main">Create your account</a>
+            <a asp-controller="Account" asp-action="Login" class="lp-btn lp-btn-light">Log in</a>
+        </div>
+    </section>
+
+</div>
