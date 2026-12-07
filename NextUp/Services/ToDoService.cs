@@ -5,6 +5,7 @@ using NextUp.Models;
 using NextUp.Services.Interfaces;
 using NextUp.ViewModels;
 using NextUp.ViewModels.ToDo;
+using static NextUp.Common.ValidationConstants.CommonCategoryConstants;
 
 namespace NextUp.Services
 {
@@ -77,12 +78,14 @@ namespace NextUp.Services
             List<CategoryCountViewModel> openByCategory = await _context.ToDos
                 .OwnedBy(userId)
                 .Where(td => !td.IsCompleted)
-                .GroupBy(td => new { td.Category.Name, td.Category.ColorHex })
-                .Select(c => new CategoryCountViewModel
+                .GroupBy(td => new { td.CategoryId, td.Category.Name, td.Category.ColorHex })
+                .OrderBy(g => g.Key.CategoryId != GlobalCategoryId)
+                .ThenBy(g => g.Key.Name)
+                .Select(g => new CategoryCountViewModel
                 {
-                    CategoryName = c.Key.Name,
-                    CategoryColor = c.Key.ColorHex,
-                    Count = c.Count()
+                    CategoryName = g.Key.Name,
+                    CategoryColor = g.Key.ColorHex,
+                    Count = g.Count()
                 }).ToListAsync();
 
             return new ToDoListViewModel
