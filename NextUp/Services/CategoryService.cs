@@ -65,7 +65,8 @@ namespace NextUp.Services
         {
             return await _context.Categories
                 .OwnedByOrShared(userId)
-                .OrderBy(c => c.Name)
+                .OrderBy(c => c.Id != GlobalCategoryId)
+                .ThenBy(c => c.Name)
                 .Select(c => new CategoryOptionViewModel
                 {
                     Id = c.Id,
