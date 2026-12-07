@@ -80,5 +80,15 @@ namespace NextUp.Services
                     Name = t.Name
                 }).ToListAsync();
         }
+
+        public async Task<bool> IsUsableAsync(List<int> tagIds, string userId)
+        {
+            List<int> distinct = tagIds.Distinct().ToList();
+
+            int ownedCount = await _context.Tags
+                .OwnedBy(userId).CountAsync(t => distinct.Contains(t.Id));
+
+            return ownedCount == distinct.Count;
+        }
     }
 }
