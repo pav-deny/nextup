@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using NextUp.Models;
 using NextUp.Services.Interfaces;
 using NextUp.ViewModels;
+using NextUp.ViewModels.TaskItem;
 using System.Diagnostics;
 
 namespace NextUp.Controllers
@@ -26,7 +27,7 @@ namespace NextUp.Controllers
                 return View("Landing");
             }
 
-            List<TaskItem> upcoming = (await _taskService.GetAllAsync(UserId)).OrderBy(t => t.DueDateTime).ToList();
+            TaskListViewModel upcoming = await _taskService.GetListAsync(UserId, null, null, null, TaskDueFilter.Upcoming, 1, 5);
 
             return View(upcoming);
         }
