@@ -39,11 +39,30 @@ namespace NextUp.Services
                 return false;
             }
 
-            //Removes the category's tags, because the DbContext doesn't allow their Cascade deletion 
-            List<Tag> tags = await _context.Tags.Where(t => t.CategoryId == category.Id).ToListAsync();
-            _context.Tags.RemoveRange(tags); 
+
+            List<TaskTag> taskTags =await _context.TaskTags
+                .Where(tt => tt.Task.CategoryId == id || tt.Tag.CategoryId == id)
+                .ToListAsync();
+
+            List<TaskItem> taskItems =await _context.Tasks
+                .Where(t => t.CategoryId == id && t.UserId == userId)
+                .ToListAsync();
+
+            List<ToDo> toDos = await _context.ToDos
+                .Where(td => td.CategoryId == id && td.UserId == userId)
+                .ToListAsync();
+
+            List<Tag> tags = await _context.Tags
+                .Where(t => t.CategoryId == id && t.UserId == userId)
+                .ToListAsync();
+
+            _context.TaskTags.RemoveRange(taskTags);
+            _context.Tasks.RemoveRange(taskItems);
+            _context.ToDos.RemoveRange(toDos);
+            _context.Tags.RemoveRange(tags);
 
             _context.Categories.Remove(category);
+
             await _context.SaveChangesAsync();
             return true;
         }
