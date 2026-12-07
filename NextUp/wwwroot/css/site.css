@@ -261,7 +261,7 @@ main {
     }
 }
 
-/*ToDo Index*/
+/*ToDo*/
 .td-title {
     font: 700 36px/1.1 'Space Grotesk', sans-serif;
     letter-spacing: -0.01em;
@@ -475,3 +475,30 @@ main {
 .td-check {
     font-size: 14px;
 }
+
+.td-form-card {
+    max-width: 560px;
+}
+
+.td-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+}
+
+.td-form-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.td-cancel {
+    color: var(--muted);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+    .td-cancel:hover {
+        color: var(--text);
+    }
