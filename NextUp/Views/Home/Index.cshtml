@@ -1,46 +1,224 @@
-﻿@model NextUp.ViewModels.TaskItem.TaskListViewModel
+﻿@model NextUp.ViewModels.Dashboard.DashboardViewModel
+@using System.Globalization
 
 @{
     ViewData["Title"] = "Dashboard";
+    CultureInfo inv = CultureInfo.InvariantCulture;
+
+    int hour = DateTime.Now.Hour;
+    string part = hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
+
+    string subline = Model.TodayCount == 0
+        ? "Nothing due today. Enjoy the calm."
+        : Model.TodayCount == 1
+            ? "1 thing needs you today."
+            : $"{Model.TodayCount} things need you today.";
+
+    string NextWhen(DateTime due)
+    {
+        int days = (due.Date - DateTime.Today).Days;
+        string day = days == 0 ? "today" : days == 1 ? "tomorrow" : due.ToString("dddd, dd.MM", inv);
+        return $"{day}, {due.ToString("HH:mm", inv)}";
+    }
+
+    double circumference = 2 * Math.PI * 40;
+    double dash = circumference * Model.DonePercent / 100;
+    int maxLoad = Model.Workload.Any() ? Model.Workload.Max(c => c.Count) : 1;
 }
 
-<div class="tk-head">
-    <h1 class="tk-title">Next up</h1>
-    <a asp-controller="Task" asp-action="Create" class="nu-btn tk-new">+ New task</a>
+<div class="db">
+
+    <div class="db-row">
+        <section class="db-hello">
+            <div>
+                <h1 class="db-h1">Good @part, @Model.DisplayName</h1>
+                <p class="db-sub">@subline</p>
+            </div>
+            <div class="db-chips">
+                @foreach (var c in Model.TodayByCategory)
+                {
+                    <span class="db-chip">@c.Count @c.CategoryName today</span>
+                }
+                @foreach (var c in Model.TomorrowByCategory)
+                {
+                    <span class="db-chip">@c.Count @c.CategoryName tomorrow</span>
+                }
+            </div>
+        </section>
+
+        <section class="db-next" aria-label="Next up">
+            <div class="db-next-label">NEXT UP</div>
+
+            @if (Model.Next == null)
+            {
+                <div class="db-next-line">Nothing coming up.</div>
+                <a asp-controller="Task" asp-action="Create" class="db-next-link">Add a task</a>
+            }
+            else
+            {
+                <div class="db-next-line">
+                    <span class="db-next-title" style="color:@Model.Next.CategoryColor">@Model.Next.Title</span>
+                    @NextWhen(Model.Next.DueDateTime)
+                </div>
+
+                <div id="countdown" role="timer" class="db-count"
+                     data-target="@Model.Next.DueDateTime.ToString("yyyy-MM-ddTHH:mm:ss", inv)">
+                    <span class="db-count-small">in</span>
+                    <span class="db-count-num" id="cd-h">0</span><span class="db-count-small db-count-gap">h</span>
+                    <span class="db-count-num" id="cd-m">00</span><span class="db-count-small db-count-gap">m</span>
+                    <span class="db-count-num" id="cd-s">00</span><span class="db-count-small">s</span>
+                </div>
+
+                <div class="db-next-bar" aria-hidden="true"><div id="cd-bar"></div></div>
+            }
+        </section>
+    </div>
+
+    <div class="db-row">
+        <section class="db-card db-week">
+            <div class="db-label">THIS WEEK</div>
+
+            <div class="db-days">
+                @foreach (var day in Model.Days)
+                {
+                    <a asp-action="Index" asp-route-date="@day.Date.ToString("yyyy-MM-dd", inv)"
+                       class="db-day @(day.IsSelected ? "db-day-on" : "")"
+                       aria-current="@(day.IsToday ? "date" : null)">
+                        <span class="db-day-name">@day.Date.ToString("ddd", inv)</span>
+                        <span class="db-day-num">@day.Date.Day</span>
+                        <span class="db-dots">
+                            @foreach (string color in day.CategoryColors)
+                            {
+                                <i class="db-dot" style="background:@color"></i>
+                            }
+                        </span>
+                    </a>
+                }
+            </div>
+
+            <div class="db-events">
+                @foreach (var t in Model.SelectedDayTasks)
+                {
+                    <div class="db-event" style="--c:@t.CategoryColor">
+                        <span>@t.Title</span>
+                        <span class="db-event-time">@t.DueDateTime.ToString("HH:mm", inv)</span>
+                    </div>
+                }
+
+                @if (!Model.SelectedDayTasks.Any())
+                {
+                    <div class="db-none">
+                        <span>Nothing planned for this day.</span>
+                        <a asp-controller="Task" asp-action="Create">Add a task</a>
+                    </div>
+                }
+            </div>
+        </section>
+
+        <section class="db-card db-donut-card" aria-label="To-do progress">
+            <div class="db-label">TO-DO DONE</div>
+            <div class="db-donut-wrap">
+                <div class="db-donut">
+                    <svg viewBox="0 0 100 100" width="132" height="132" role="img" aria-label="@Model.DonePercent percent of the to-dos are done">
+                        <defs>
+                            <linearGradient id="donut" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0" stop-color="#FF8C5A" />
+                                <stop offset="1" stop-color="#D15CC9" />
+                            </linearGradient>
+                        </defs>
+                        <circle cx="50" cy="50" r="40" fill="none" stroke-width="9" style="stroke:var(--track)" />
+                        <circle cx="50" cy="50" r="40" fill="none" stroke="url(#donut)" stroke-width="9" stroke-linecap="round"
+                                stroke-dasharray="@dash.ToString("0.0", inv) @((circumference - dash).ToString("0.0", inv))"
+                                transform="rotate(-90 50 50)" />
+                    </svg>
+                    <div class="db-donut-pct">@Model.DonePercent%</div>
+                </div>
+                <div class="db-donut-sub">@Model.DoneCount of @Model.TotalCount done</div>
+            </div>
+        </section>
+    </div>
+
+    <div class="db-row">
+        <section class="db-card db-half">
+            <div class="db-card-head">
+                <div class="db-label">TO-DO</div>
+                <a asp-controller="ToDo" asp-action="Index" class="db-link">View all</a>
+            </div>
+
+            @if (!Model.OpenToDos.Any())
+            {
+                <p class="db-empty">Nothing left to do.</p>
+            }
+            else
+            {
+                <ul class="db-todos">
+                    @foreach (var td in Model.OpenToDos)
+                    {
+                        <li>
+                            <i class="db-dot" style="background:@td.CategoryColor"></i>
+                            <span class="db-todo-title">@td.Title</span>
+                            <span class="db-catpill" style="--c:@td.CategoryColor">@td.CategoryName</span>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+
+        <section class="db-card db-half">
+            <div class="db-card-head">
+                <div class="db-label">WORKLOAD THIS WEEK</div>
+                <a asp-controller="Task" asp-action="Index" class="db-link">All tasks</a>
+            </div>
+
+            @if (!Model.Workload.Any())
+            {
+                <p class="db-empty">No tasks this week.</p>
+            }
+            else
+            {
+                <div class="db-load">
+                    @foreach (var l in Model.Workload)
+                    {
+                        <div>
+                            <div class="db-load-row">
+                                <span>@l.CategoryName</span>
+                                <span class="db-load-count">@l.Count @(l.Count == 1 ? "task" : "tasks")</span>
+                            </div>
+                            <div class="db-load-track">
+                                <div style="width:@((100 * l.Count / maxLoad).ToString(inv))%;background:@l.CategoryColor"></div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+    </div>
 </div>
 
-@if (!Model.Items.Any())
-{
-    <div class="tk-empty">Nothing coming up. Add a task to get started.</div>
-}
-else
-{
-    <ul class="tk-list">
-        @foreach (var task in Model.Items)
-        {
-            <li class="tk-card">
-                <span class="tk-dot" style="background:@task.CategoryColor"></span>
+@section Scripts {
+    <script>
+        (function () {
+            var el = document.getElementById('countdown');
+            if (!el) return;
 
-                <div class="tk-main">
-                    <div class="tk-name">@task.Title</div>
-                    <div class="tk-meta">
-                        <span class="tk-due">@task.DueDateTime.ToString("dddd, dd.MM HH:mm", System.Globalization.CultureInfo.InvariantCulture)</span>
-                        <span class="tk-cat">@task.CategoryName</span>
-                        @foreach (string tag in task.TagNames)
-                        {
-                            <span class="tk-tag">#@tag</span>
-                        }
-                    </div>
-                </div>
+            var target = new Date(el.dataset.target);
+            var h = document.getElementById('cd-h');
+            var m = document.getElementById('cd-m');
+            var s = document.getElementById('cd-s');
+            var bar = document.getElementById('cd-bar');
 
-                <div class="td-actions">
-                    <a asp-controller="Task" asp-action="Edit" asp-route-id="@task.Id" class="td-icon" title="Edit"><partial name="Icons/_Edit" /></a>
-                </div>
-            </li>
-        }
-    </ul>
+            function pad(n) { return String(n).padStart(2, '0'); }
 
-    <div class="tk-pages">
-        <a asp-controller="Task" asp-action="Index" class="tk-page">All tasks</a>
-    </div>
+            function tick() {
+                var rem = Math.max(0, Math.floor((target - new Date()) / 1000));
+                h.textContent = Math.floor(rem / 3600);
+                m.textContent = pad(Math.floor((rem % 3600) / 60));
+                s.textContent = pad(rem % 60);
+                bar.style.width = (rem >= 86400 ? 0 : 100 - rem / 864) + '%';
+            }
+
+            tick();
+            setInterval(tick, 1000);
+        })();
+    </script>
 }
