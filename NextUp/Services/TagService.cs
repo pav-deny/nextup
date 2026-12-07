@@ -3,6 +3,7 @@ using NextUp.Common;
 using NextUp.Data;
 using NextUp.Models;
 using NextUp.Services.Interfaces;
+using NextUp.ViewModels;
 
 namespace NextUp.Services
 {
@@ -66,6 +67,18 @@ namespace NextUp.Services
 
             await _context.SaveChangesAsync();
             return true;
+        }
+
+        public async Task<IEnumerable<TagOptionViewModel>> GetTagOptionsAsync(string userId)
+        {
+            return await _context.Tags
+                .OwnedBy(userId)
+                .OrderBy(t => t.Name)
+                .Select(t => new TagOptionViewModel
+                {
+                    Id = t.Id,
+                    Name = t.Name
+                }).ToListAsync();
         }
     }
 }
