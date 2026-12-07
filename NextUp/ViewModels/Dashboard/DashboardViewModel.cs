@@ -10,7 +10,7 @@ namespace NextUp.ViewModels.Dashboard
         public List<CategoryCountViewModel> TomorrowByCategory { get; set; } = new();
         public int TodayCount => TodayByCategory.Sum(c => c.Count);
 
-        public DashboardNrxtViewModel? Next { get; set; }
+        public DashboardNextViewModel? Next { get; set; }
 
         public DateTime SelectedDate { get; set; }
         public List<DashboardDayViewModel> Days { get; set; } = new();
