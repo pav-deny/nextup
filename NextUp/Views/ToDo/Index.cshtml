@@ -39,7 +39,7 @@
             @foreach (var item in Model.Items)
             {
                 <article class="td-row">
-                    <form asp-action="Toggle" asp-route-id="@item.Id" method="post" class="m-0">
+                    <form asp-action="Toggle" asp-route-id="@item.Id" asp-route-completionFilter="@Model.CompletionFilter" method="post" class="m-0">
                         <button type="submit" class="td-check @(item.IsCompleted ? "td-check-on" : "")"
                                 aria-label="@(item.IsCompleted ? "Mark as open" : "Mark as done")">
                             <partial name="Icons/_Check" />

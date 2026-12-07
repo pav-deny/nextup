@@ -131,16 +131,16 @@ namespace NextUp.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Toggle(int id)
+        public async Task<IActionResult> Toggle(int id, ToDoCompletionFilter completionFilter = ToDoCompletionFilter.Open)
         {
             bool isToggled = await _toDoService.ToggleAsync(id, UserId);
-            
+
             if (!isToggled)
             {
                 return NotFound();
             }
 
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Index), new { completionFilter });
         }
     }
 }
