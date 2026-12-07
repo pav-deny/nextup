@@ -44,7 +44,7 @@ namespace NextUp.Controllers
                 ModelState.AddModelError(nameof(form.CategoryId), InvalidCategoryMsg);
             }
 
-            if (!await _tagService.AreUsableAsync(form.SelectedTagIds, UserId))
+            if (!await _tagService.AreUsableAsync(form.SelectedTagIds, form.CategoryId, UserId))
             {
                 ModelState.AddModelError(nameof(form.SelectedTagIds), InvalidTagMsg);
             }

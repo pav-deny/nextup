@@ -4,6 +4,7 @@ using NextUp.Data;
 using NextUp.Models;
 using NextUp.Services.Interfaces;
 using NextUp.ViewModels;
+using static NextUp.Common.ValidationConstants.CommonCategoryConstants;
 
 namespace NextUp.Services
 {
@@ -77,16 +78,18 @@ namespace NextUp.Services
                 .Select(t => new TagOptionViewModel
                 {
                     Id = t.Id,
-                    Name = t.Name
+                    Name = t.Name,
+                    CategoryId = t.CategoryId,
+                    IsGlobal = t.CategoryId == GlobalCategoryId
                 }).ToListAsync();
         }
 
-        public async Task<bool> AreUsableAsync(List<int> tagIds, string userId)
+        public async Task<bool> AreUsableAsync(List<int> tagIds, int categoryId, string userId)
         {
             List<int> distinct = tagIds.Distinct().ToList();
 
             int ownedCount = await _context.Tags
-                .OwnedBy(userId).CountAsync(t => distinct.Contains(t.Id));
+                .OwnedBy(userId).CountAsync(t => distinct.Contains(t.Id) && (t.CategoryId == GlobalCategoryId || t.CategoryId == categoryId));
 
             return ownedCount == distinct.Count;
         }
