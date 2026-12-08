@@ -1,12 +1,15 @@
-﻿@{
+﻿@using NextUp.Common
+
+@{
+    string area = ViewContext.RouteData.Values["area"]?.ToString() ?? "";
     string controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
-    string Active(string name) => controller == name ? "nu-pill nu-active" : "nu-pill";
+    string Active(string name) => area == "" && controller == name ? "nu-pill nu-active" : "nu-pill";
     string userName = User.Identity?.Name ?? "";
     string initial = userName.Length > 0 ? char.ToUpper(userName[0]).ToString() : "?";
 }
 
 <header class="nu-header">
-    <a asp-controller="Home" asp-action="Index" class="nu-logo">
+    <a asp-area="" asp-controller="Home" asp-action="Index" class="nu-logo">
         <img src="~/images/logo.svg" alt="" width="32" height="32" class="nu-mark" />
         <span class="nu-wordmark"><span class="nu-next">Next</span><span class="nu-up">Up</span></span>
     </a>
@@ -14,10 +17,10 @@
     <nav aria-label="Main" class="nu-nav">
         @if (User.Identity?.IsAuthenticated == true)
         {
-            <a asp-controller="Home" asp-action="Index" class="@Active("Home")">Dashboard</a>
-            <a asp-controller="Task" asp-action="Index" class="@Active("Task")">Tasks</a>
-            <a asp-controller="ToDo" asp-action="Index" class="@Active("ToDo")">To-do</a>
-            <a asp-controller="Task" asp-action="Create" class="nu-btn">+ New task</a>
+            <a asp-area="" asp-controller="Home" asp-action="Index" class="@Active("Home")">Dashboard</a>
+            <a asp-area="" asp-controller="Task" asp-action="Index" class="@Active("Task")">Tasks</a>
+            <a asp-area="" asp-controller="ToDo" asp-action="Index" class="@Active("ToDo")">To-do</a>
+            <a asp-area="" asp-controller="Task" asp-action="Create" class="nu-btn">+ New task</a>
         }
 
         <button type="button" id="themeToggle" class="nu-icon-btn" aria-label="Toggle theme" title="Toggle theme">
@@ -31,11 +34,15 @@
                 <button type="button" class="nu-avatar" data-bs-toggle="dropdown" data-bs-offset="0,10" aria-expanded="false" aria-label="Account menu">@initial</button>
                 <ul class="dropdown-menu dropdown-menu-end nu-menu">
                     <li class="nu-menu-head">@userName</li>
-                    <li><a class="dropdown-item" asp-controller="Category" asp-action="Index">Categories</a></li>
-                    <li><a class="dropdown-item" asp-controller="Tag" asp-action="Index">Tags</a></li>
+                    <li><a class="dropdown-item" asp-area="" asp-controller="Category" asp-action="Index">Categories</a></li>
+                    <li><a class="dropdown-item" asp-area="" asp-controller="Tag" asp-action="Index">Tags</a></li>
+                    @if (User.IsInRole(RoleNames.Admin))
+                    {
+                        <li><a class="dropdown-item" asp-area="Admin" asp-controller="Home" asp-action="Index">Admin</a></li>
+                    }
                     <li><hr class="dropdown-divider" /></li>
                     <li>
-                        <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                        <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="m-0">
                             <button type="submit" class="dropdown-item">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:8px"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="M16 17l5-5-5-5"></path><path d="M21 12H9"></path></svg>
                                 Log out
@@ -47,7 +54,7 @@
         }
         else
         {
-            <a asp-controller="Account" asp-action="Login" class="nu-icon-btn" aria-label="Log in" title="Log in">
+            <a asp-area="" asp-controller="Account" asp-action="Login" class="nu-icon-btn" aria-label="Log in" title="Log in">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><path d="M10 17l5-5-5-5"></path><path d="M15 12H3"></path></svg>
             </a>
         }

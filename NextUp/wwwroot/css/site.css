@@ -1973,3 +1973,74 @@ main {
     padding: 4px;
     cursor: pointer;
 }
+
+/*Admin Index*/
+[data-theme="dark"] .ad-card {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.12);
+}
+
+.ad-wrap {
+    max-width: 900px;
+    margin: 24px auto;
+    padding: 0 16px;
+}
+
+.ad-title {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.ad-sub {
+    color: var(--bs-secondary-color);
+    margin: 4px 0 20px;
+}
+
+.ad-h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin: 28px 0 12px;
+}
+
+.ad-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+}
+
+.ad-card {
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 14px;
+    background: var(--bs-body-bg);
+}
+
+.ad-num {
+    font-size: 1.8rem;
+    font-weight: 700;
+}
+
+.ad-label {
+    color: var(--bs-secondary-color);
+    font-size: .9rem;
+}
+
+.ad-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+    .ad-table th, .ad-table td {
+        text-align: left;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--bs-border-color);
+    }
+
+    .ad-table th {
+        color: var(--bs-secondary-color);
+        font-weight: 600;
+        font-size: .85rem;
+    }
