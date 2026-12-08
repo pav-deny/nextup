@@ -4,6 +4,7 @@ using NextUp.Data;
 using NextUp.Models;
 using NextUp.Services.Interfaces;
 using NextUp.ViewModels;
+using NextUp.ViewModels.Category;
 using static NextUp.Common.OwnershipExtensions;
 using static NextUp.Common.ValidationConstants.CommonCategoryConstants;
 
@@ -18,25 +19,31 @@ namespace NextUp.Services
             _context = context;
         }
 
-        public async Task CreateAsync(Category category, string userId)
+        public async Task CreateAsync(CategoryFormViewModel form, string userId)
         {
-            category.UserId = userId;
+            Category category = new Category
+            {
+                Name = form.Name.Trim(),
+                ColorHex = form.Color,
+                UserId = userId
+            };
+
             _context.Categories.Add(category);
             await _context.SaveChangesAsync();
         }
 
-        public async Task<bool> DeleteAsync(int id, string userId)
+        public async Task<DeleteResult> DeleteAsync(int id, string userId)
         {
             if (id == GlobalCategoryId)
             {
-                return false;
+                return DeleteResult.Protected;
             }
 
             Category? category = await _context.Categories.FindOwnedAsync(id, userId);
 
             if (category == null)
             {
-                return false;
+                return DeleteResult.NotFound;
             }
 
 
@@ -64,20 +71,64 @@ namespace NextUp.Services
             _context.Categories.Remove(category);
 
             await _context.SaveChangesAsync();
-            return true;
+            return DeleteResult.Deleted;
         }
 
-        public async Task<List<Category>> GetAllAsync(string userId)
+        public async Task<CategoryListViewModel> GetAllAsync(string userId)
         {
-            return await _context.Categories
+            List<CategoryItemViewModel> items = await _context.Categories
                 .OwnedByOrShared(userId)
-                .OrderBy(c => c.Id)
-                .ToListAsync();
+                .OrderBy(c => c.Id != GlobalCategoryId)
+                .ThenBy(c => c.Name)
+                .Select(c => new CategoryItemViewModel
+                { 
+                    Id = c.Id,
+                    Name = c.Name,
+                    Color = c.ColorHex,
+                    IsGlobal = c.Id == GlobalCategoryId,
+                    TaskCount = _context.Tasks.Count(t => t.CategoryId == c.Id && t.UserId == userId)
+                }).ToListAsync();
+
+            return new CategoryListViewModel { Items = items };
         }
 
-        public async Task<Category?> GetByIdAsync(int id, string userId)
+        public async Task<CategoryFormViewModel?> GetFormAsync(int id, string userId)
         {
-            return await _context.Categories.FindOwnedOrSharedAsync(id, userId);
+            if (id == GlobalCategoryId)
+            {
+                return null;
+            }
+
+            return await _context.Categories
+                .OwnedBy(userId)
+                .Where(c => c.Id == id)
+                .Select(c => new CategoryFormViewModel
+                { 
+                    Id = c.Id,
+                    Name = c.Name,
+                    Color = c.ColorHex
+                }).FirstOrDefaultAsync();
+        }
+
+        public async Task<CategoryDeleteViewModel?> GetDeleteAsync(int id, string userId)
+        {
+            if (id == GlobalCategoryId)
+            {
+                return null;
+            }
+
+            return await _context.Categories
+                .OwnedBy(userId)
+                .Where(c => c.Id == id)
+                .Select(c => new CategoryDeleteViewModel
+                {
+                    Id = c.Id,
+                    Name = c.Name,
+                    TaskCount = _context.Tasks.Count(t => t.CategoryId == c.Id && t.UserId == userId),
+                    ToDoCount = _context.ToDos.Count(td => td.CategoryId == c.Id && td.UserId == userId),
+                    TagCount = _context.Tags.Count(tg => tg.CategoryId == c.Id && tg.UserId == userId)
+                })
+                .FirstOrDefaultAsync();
         }
 
         public async Task<IEnumerable<CategoryOptionViewModel>> GetCategoryOptionsAsync(string userId)
@@ -95,7 +146,9 @@ namespace NextUp.Services
 
         public async Task<bool> IsDuplicateAsync(Category category, string userId)
         {
-            return await _context.Categories.OwnedByOrShared(userId).AnyAsync(c => c.Name == category.Name && c.Id != category.Id);
+            return await _context.Categories.
+                OwnedByOrShared(userId)
+                .AnyAsync(c => c.Name == category.Name && c.Id != category.Id);
         }
 
         public async Task<bool> IsUsableAsync(int categoryId, string userId)
@@ -103,17 +156,22 @@ namespace NextUp.Services
             return await _context.Categories.OwnedByOrShared(userId).AnyAsync(c => c.Id == categoryId);
         }
 
-        public async Task<bool> UpdateAsync(Category category, string userId)
+        public async Task<bool> UpdateAsync(CategoryFormViewModel form, string userId)
         {
-            Category? existing = await _context.Categories.FindOwnedAsync(category.Id, userId);
+            if (form.Id == GlobalCategoryId)
+            {
+                return false;
+            }
+            
+            Category? category = await _context.Categories.FindOwnedAsync(form.Id, userId);
 
-            if (existing == null)
+            if (category == null)
             {
                 return false;
             }
 
-            existing.Name = category.Name;
-            existing.ColorHex = category.ColorHex;
+            category.Name = form.Name;
+            category.ColorHex = form.Color;
 
             await _context.SaveChangesAsync();
             return true;
