@@ -424,5 +424,9 @@ FodyWeavers.xsd
 *.msm
 *.msp
 
+# TestResults
+TestResults/
+coveragereport/
+
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
