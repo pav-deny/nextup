@@ -32,10 +32,20 @@ namespace NextUp.Controllers
         }
 
         private async Task ValidateOwnership(TagFormViewModel form)
-        { 
+        {
             if (!await _categoryService.IsUsableAsync(form.CategoryId, UserId))
             {
                 ModelState.AddModelError(nameof(form.CategoryId), InvalidCategoryMsg);
+            }
+
+            if (!string.IsNullOrWhiteSpace(form.Name))
+            {
+                int? excludeId = form.Id == 0 ? null : form.Id;
+
+                if (await _tagService.IsDuplicateAsync(form.Name.Trim(), form.CategoryId, UserId, excludeId))
+                {
+                    ModelState.AddModelError(nameof(form.Name), DuplicateTagMsg);
+                }
             }
         }
 
