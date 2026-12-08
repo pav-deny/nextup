@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 namespace NextUp.Tests.Services
 {
     [TestFixture]
-    public class TagServiceTest
+    public class TagServiceTests
     {
         private ApplicationDbContext _context = null!;
         private TagService _tagService = null!;
