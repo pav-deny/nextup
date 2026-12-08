@@ -1,13 +1,14 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore;
+using NextUp.Data;
+using NextUp.Models;
+using NextUp.Services;
+using NextUp.ViewModels.Tag;
+using NUnit.Framework;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using NextUp.Data;
-using NUnit.Framework;
-using NextUp.Models;
-using NextUp.Services;
-using Microsoft.EntityFrameworkCore;
 
 namespace NextUp.Tests.Services
 {
@@ -25,188 +26,110 @@ namespace NextUp.Tests.Services
         }
 
         [Test]
-        public async Task GetAllAsync_ShouldReturnOnlySelectedUserTags()
+        public async Task CreateAsync_ShouldTrimNameAndSetUserId()
         {
             //Arrange
-            _context.Tags.Add(new Tag
-            {
-                Name = "TagA",
-                CategoryId = 1,
-                UserId = "user1"
-            });
-
-            _context.Tags.Add(new Tag
-            {
-                Name = "TagB",
-                CategoryId = 2,
-                UserId = "user2"
-            });
-
-            await _context.SaveChangesAsync();
+            var form = new TagFormViewModel { Name = "  urgent  ", CategoryId = 1 };
 
             //Act
-            List<Tag> result = await _tagService.GetAllAsync("user1");
+            await _tagService.CreateAsync(form, "user1");
+
+            Tag saved = _context.Tags.Single();
 
             //Assert
-            Assert.That(result, Has.Count.EqualTo(1));
-            Assert.That(result[0].Name, Is.EqualTo("TagA"));
+            Assert.That(saved.Name, Is.EqualTo("urgent"));
+            Assert.That(saved.UserId, Is.EqualTo("user1"));
         }
 
         [Test]
-        public async Task GetByIdAsync_ShouldReturnNull_WhenGettingOtherUserTags()
+        public async Task GetListAsync_ShouldReturnOnlyCurrentUserTags()
         {
-            //Arragne
-            Tag tag = new Tag
-            {
-                Name = "TagA",
-                CategoryId = 1,
-                UserId = "user1"
-            };
-
-            _context.Tags.Add(tag);
+            //Arrange
+            _context.Tags.Add(new Tag { Name = "mine", CategoryId = 1, UserId = "user1" });
+            _context.Tags.Add(new Tag { Name = "theirs", CategoryId = 1, UserId = "user2" });
             await _context.SaveChangesAsync();
 
             //Act
-            Tag? result = await _tagService.GetByIdAsync(tag.Id, "user2");
+            var result = await _tagService.GetListAsync("user1");
 
             //Assert
-            Assert.That(result, Is.Null);
+            Assert.That(result.Items.Count(), Is.EqualTo(1));
+            Assert.That(result.Items.Single().Name, Is.EqualTo("mine"));
         }
 
         [Test]
-        public async Task UpdateAsync_ShouldReturnFalseAndChangeNothing_WhenUsingOtherUsersTags()
+        public async Task UpdateAsync_ShouldChangeNameAndSave_AndReturnFalseForAnotherUser()
         {
             //Arrange
-            Tag tag = new Tag
-            {
-                Name = "Original",
-                CategoryId = 1,
-                UserId = "user1"
-            };
-
-            _context.Tags.Add(tag);
+            _context.Tags.Add(new Tag { Id = 1, Name = "old", CategoryId = 1, UserId = "user1" });
             await _context.SaveChangesAsync();
 
-            //Act
-            Tag changedTag = new Tag
-            {
-                Name = "Changed",
-                CategoryId = 1
-            };
+            var form = new TagFormViewModel { Id = 1, Name = "new", CategoryId = 1 };
 
-            bool output = await _tagService.UpdateAsync(changedTag, "user2");
+            //Act
+            bool otherUser = await _tagService.UpdateAsync(form, "user2");
+            bool owner = await _tagService.UpdateAsync(form, "user1");
 
             //Assert
-            Assert.That(output, Is.False);
-            Assert.That(tag, Is.Not.EqualTo(changedTag));
+            Assert.That(otherUser, Is.False);
+            Assert.That(owner, Is.True);
+            Assert.That(_context.Tags.Single().Name, Is.EqualTo("new"));
         }
 
         [Test]
-        public async Task DeleteAsync_ShouldReturnFalseAndRemoveNothing_WhenDeletingOtherUsersTags()
+        public async Task DeleteAsync_ShouldRemoveTag_AndReturnFalseForAnotherUser()
         {
             //Arrange
-            Tag tag = new Tag
-            {
-                Name = "Tag",
-                CategoryId = 1,
-                UserId = "user1"
-            };
-
-            _context.Tags.Add(tag);
+            _context.Tags.Add(new Tag { Id = 1, Name = "t", CategoryId = 1, UserId = "user1" });
             await _context.SaveChangesAsync();
 
             //Act
-            bool output = await _tagService.DeleteAsync(tag.Id, "user2");
-
-            bool doesExist = await _context.Tags.AnyAsync(t => t.Id == tag.Id);
+            bool otherUser = await _tagService.DeleteAsync(1, "user2");
+            bool owner = await _tagService.DeleteAsync(1, "user1");
 
             //Assert
-            Assert.That(output, Is.False);
-            Assert.That(doesExist, Is.True);
+            Assert.That(otherUser, Is.False);
+            Assert.That(owner, Is.True);
+            Assert.That(_context.Tags.Any(), Is.False);
         }
 
         [Test]
-        public async Task IsDuplicateAsync_ShouldReturnTrue_WhenTagsHaveSameNameAndCategory()
+        public async Task IsDuplicateAsync_ShouldOnlyMatchSameNameInSameCategory()
         {
             //Arrange
-            Tag firstTag = new Tag
-            {
-                Name = "Tag",
-                CategoryId = 1,
-                UserId = "user"
-            };
-
-            _context.Tags.Add(firstTag);
+            _context.Categories.Add(new Category { Id = 2, Name = "Work", ColorHex = "#111111", UserId = "user1" });
+            _context.Tags.Add(new Tag { Id = 1, Name = "urgent", CategoryId = 1, UserId = "user1" });
             await _context.SaveChangesAsync();
 
-            Tag secondTag = new Tag
-            {
-                Name = "Tag",
-                CategoryId = 1,
-                UserId = "user"
-            };
-
             //Act
-            bool isDuplicate = await _tagService.IsDuplicateAsync(secondTag, "user");
+            bool same = await _tagService.IsDuplicateAsync("urgent", 1, "user1", null);
+            bool otherCategory = await _tagService.IsDuplicateAsync("urgent", 2, "user1", null);
+            bool editingItself = await _tagService.IsDuplicateAsync("urgent", 1, "user1", 1);
 
             //Assert
-            Assert.That(isDuplicate, Is.True);
+            Assert.That(same, Is.True);
+            Assert.That(otherCategory, Is.False);
+            Assert.That(editingItself, Is.False);
         }
 
         [Test]
-        public async Task IsDuplicateAsync_ShouldReturnFalse_WhenTagsHaveSameNameButDifferentCategory()
+        public async Task AreUsableAsync_ShouldAllowChosenCategoryAndGlobalTags_ButNotOtherCategories()
         {
             //Arrange
-            Tag firstTag = new Tag
-            {
-                Name = "Tag",
-                CategoryId = 1,
-                UserId = "user"
-            };
-
-            _context.Tags.Add(firstTag);
+            _context.Categories.Add(new Category { Id = 2, Name = "Work", ColorHex = "#111111", UserId = "user1" });
+            _context.Categories.Add(new Category { Id = 3, Name = "Home", ColorHex = "#111111", UserId = "user1" });
+            _context.Tags.Add(new Tag { Id = 1, Name = "global", CategoryId = 1, UserId = "user1" });
+            _context.Tags.Add(new Tag { Id = 2, Name = "work", CategoryId = 2, UserId = "user1" });
+            _context.Tags.Add(new Tag { Id = 3, Name = "home", CategoryId = 3, UserId = "user1" });
             await _context.SaveChangesAsync();
 
-            Tag secondTag = new Tag
-            {
-                Name = "Tag",
-                CategoryId = 2,
-                UserId = "user"
-            };
-
             //Act
-            bool isDuplicate = await _tagService.IsDuplicateAsync(secondTag, "user");
+            bool allowed = await _tagService.AreUsableAsync(new List<int> { 1, 2 }, 2, "user1");
+            bool wrongCategory = await _tagService.AreUsableAsync(new List<int> { 3 }, 2, "user1");
 
             //Assert
-            Assert.That(isDuplicate, Is.False);
-        }
-
-        [Test]
-        public async Task IsDuplicateAsync_ShouldReturnFalse_WhenTagsHaveSameNameAndCategoryButFromDifferentUsers()
-        {
-            //Arrange
-            Tag firstTag = new Tag
-            {
-                Name = "Tag",
-                CategoryId = 1,
-                UserId = "user1"
-            };
-
-            _context.Tags.Add(firstTag);
-            await _context.SaveChangesAsync();
-
-            Tag secondTag = new Tag
-            {
-                Name = "Tag",
-                CategoryId = 1,
-                UserId = "user2"
-            };
-
-            //Act
-            bool isDuplicate = await _tagService.IsDuplicateAsync(secondTag, "user");
-
-            //Assert
-            Assert.That(isDuplicate, Is.False);
+            Assert.That(allowed, Is.True);
+            Assert.That(wrongCategory, Is.False);
         }
 
         [TearDown]
