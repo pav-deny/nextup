@@ -25,6 +25,7 @@ namespace NextUp
             builder.Services.AddScoped<ITagService, TagService>();
             builder.Services.AddScoped<ITaskService, TaskService>();
             builder.Services.AddScoped<IToDoService, ToDoService>();
+            builder.Services.AddScoped<IDashboardService, DashboardService>();
 
             builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
             {
@@ -55,7 +56,7 @@ namespace NextUp
 
             app.UseRouting();
 
-            app.UseAuthorization();
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.MapControllerRoute(

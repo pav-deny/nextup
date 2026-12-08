@@ -1,0 +1,13 @@
+﻿@model NextUp.ViewModels.Category.CategoryFormViewModel
+
+<div class="td-field">
+    <label asp-for="Name"></label>
+    <input asp-for="Name" placeholder="e.g. School" />
+    <span asp-validation-for="Name" class="text-danger"></span>
+</div>
+
+<div class="td-field">
+    <label asp-for="Color">Color</label>
+    <input asp-for="Color" type="color" />
+    <span asp-validation-for="Color" class="text-danger"></span>
+</div>

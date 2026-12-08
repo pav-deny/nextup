@@ -1,0 +1,68 @@
+﻿@model NextUp.ViewModels.TaskItem.TaskFormViewModel
+
+<div class="td-field">
+    <label asp-for="Title"></label>
+    <input asp-for="Title" placeholder="What needs doing?" />
+    <span asp-validation-for="Title" class="text-danger"></span>
+</div>
+
+<div class="td-field">
+    <label asp-for="Notes"></label>
+    <textarea asp-for="Notes" rows="3" placeholder="Optional notes"></textarea>
+    <span asp-validation-for="Notes" class="text-danger"></span>
+</div>
+
+<div class="td-field">
+    <label asp-for="DueDateTime"></label>
+    <input asp-for="DueDateTime" type="datetime-local" />
+    <span asp-validation-for="DueDateTime" class="text-danger"></span>
+</div>
+
+<div class="td-field">
+    <label asp-for="CategoryId"></label>
+    <select asp-for="CategoryId" asp-items="@(new SelectList(Model.Categories, "Id", "Name"))"></select>
+    <span asp-validation-for="CategoryId" class="text-danger"></span>
+</div>
+
+<div class="td-field">
+    <label>Tags</label>
+    <div class="tk-checks">
+        @foreach (var tag in Model.Tags)
+        {
+            <label class="tk-check" data-category="@tag.CategoryId">
+                <input type="checkbox" name="SelectedTagIds" value="@tag.Id"
+                       checked="@Model.SelectedTagIds.Contains(tag.Id)" />
+                <span>
+                    #@tag.Name
+                    @if (tag.IsGlobal)
+                    {
+                        <em class="tk-global">Global</em>
+                    }
+                </span>
+            </label>
+        }
+    </div>
+    <span asp-validation-for="SelectedTagIds" class="text-danger"></span>
+</div>
+
+<script>
+    (function () {
+        const globalId = '@NextUp.Common.ValidationConstants.CommonCategoryConstants.GlobalCategoryId';
+        const category = document.getElementById('CategoryId');
+        const checks = document.querySelectorAll('.tk-check');
+
+        function filterTags() {
+            checks.forEach(function (label) {
+                const own = label.dataset.category;
+                const show = !own || own === globalId || own === category.value;
+                label.style.display = show ? '' : 'none';
+                if (!show) {
+                    label.querySelector('input').checked = false;
+                }
+            });
+        }
+
+        category.addEventListener('change', filterTags);
+        filterTags();
+    })();
+</script>

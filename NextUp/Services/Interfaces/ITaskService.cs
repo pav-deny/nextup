@@ -1,13 +1,14 @@
 ﻿using NextUp.Models;
+using NextUp.ViewModels.TaskItem;
 
 namespace NextUp.Services.Interfaces
 {
     public interface ITaskService
     {
-        Task<List<TaskItem>> GetAllAsync(string userId);
-        Task<TaskItem?> GetByIdAsync(int id, string userId);
-        Task CreateAsync(TaskItem task, List<int>? tagIds, string userId);
-        Task<bool> UpdateAsync(TaskItem task, List<int>? tagIds, string userId);
+        Task<TaskListViewModel> GetListAsync(string userId, string? search, int? categoryId, int? tagId, TaskDueFilter dueFilter, int page, int pageSize);
+        Task<TaskFormViewModel?> GetFormAsync(int id, string userId);
+        Task CreateAsync(TaskFormViewModel form, string userId);
+        Task<bool> UpdateAsync(TaskFormViewModel form, string userId);
         Task<bool> DeleteAsync(int id, string userId);
     }
 }

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using NextUp.Models;
 using NextUp.Services.Interfaces;
+using NextUp.ViewModels.Tag;
 using static NextUp.Common.ErrorMessages;
 
 namespace NextUp.Controllers
@@ -21,99 +22,99 @@ namespace NextUp.Controllers
 
         public async Task<IActionResult> Index()
         {
-            await LoadCategoriesAsync();
-            List<Tag> tags = await _tagService.GetAllAsync(UserId);
-            return View(tags);
+            TagListViewModel model = await _tagService.GetListAsync(UserId);            
+            return View(model);
         }
 
-        //Helper method - loads categories; used to load the categories where they are used, like in the Create and Edit category `selection
-        private async Task LoadCategoriesAsync()
+        private async Task FillOptionsAsync(TagFormViewModel form)
         {
-            List<Category> categories = await _categoryService.GetAllAsync(UserId);
-            ViewBag.Categories = new SelectList(categories, "Id", "Name");
+            form.Categories = await _categoryService.GetCategoryOptionsAsync(UserId);
         }
 
+        private async Task ValidateOwnership(TagFormViewModel form)
+        {
+            if (!await _categoryService.IsUsableAsync(form.CategoryId, UserId))
+            {
+                ModelState.AddModelError(nameof(form.CategoryId), InvalidCategoryMsg);
+            }
+
+            if (!string.IsNullOrWhiteSpace(form.Name))
+            {
+                int? excludeId = form.Id == 0 ? null : form.Id;
+
+                if (await _tagService.IsDuplicateAsync(form.Name.Trim(), form.CategoryId, UserId, excludeId))
+                {
+                    ModelState.AddModelError(nameof(form.Name), DuplicateTagMsg);
+                }
+            }
+        }
 
         [HttpGet]
         public async Task<IActionResult> Create()
         {
-            await LoadCategoriesAsync();
-            return View();
+            TagFormViewModel form = new TagFormViewModel();
+            await FillOptionsAsync(form);
+            return View(form);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Tag tag)
+        public async Task<IActionResult> Create(TagFormViewModel form)
         {
+            await ValidateOwnership(form);
+
             if (!ModelState.IsValid)
             {
-                await LoadCategoriesAsync();
-                return View(tag);
+                await FillOptionsAsync(form);
+                return View(form);
             }
 
-            if (await _tagService.IsDuplicateAsync(tag, UserId))
+            if (await _tagService.IsDuplicateAsync(form.Name, form.CategoryId, UserId, null))
             {
-                await LoadCategoriesAsync();
-                ModelState.AddModelError(nameof(tag.Name), DuplicateTagMsg);
-                return View(tag);
+                ModelState.AddModelError(nameof(form.Name), DuplicateTagMsg);
             }
 
-            if (!await _categoryService.IsUsableAsync(tag.CategoryId, UserId))
-            {
-                ModelState.AddModelError(nameof(tag.CategoryId), InvalidCategoryMsg);
-                await LoadCategoriesAsync();
-                return View(tag);
-            }
-
-            await _tagService.CreateAsync(tag, UserId);
+            await _tagService.CreateAsync(form, UserId);
             return RedirectToAction(nameof(Index));
         }
 
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
-            Tag? tag = await _tagService.GetByIdAsync(id, UserId);
+            TagFormViewModel? form = await _tagService.GetFormAsync(id, UserId);
 
-            if (tag == null)
+            if (form == null)
             {
                 return NotFound();
             }
 
-            await LoadCategoriesAsync();
-
-            return View(tag);
+            await FillOptionsAsync(form);
+            return View(form);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, Tag tag)
+        public async Task<IActionResult> Edit(int id, TagFormViewModel form)
         {
-            if (tag.Id != id)
+            if (form.Id != id)
             {
-                return BadRequest();
+                return NotFound();
             }
+
+            await ValidateOwnership(form);
 
             if (!ModelState.IsValid)
             {
-                await LoadCategoriesAsync();
-                return View(tag);
+                await FillOptionsAsync(form);
+                return View(form);
             }
 
-            if (await _tagService.IsDuplicateAsync(tag, UserId))
+            if (await _tagService.IsDuplicateAsync(form.Name, form.CategoryId, UserId, form.Id))
             {
-                await LoadCategoriesAsync();
-                ModelState.AddModelError(nameof(tag.Name), DuplicateTagMsg);
-                return View(tag);
+                ModelState.AddModelError(nameof(form.Name), DuplicateTagMsg);
             }
 
-            if (!await _categoryService.IsUsableAsync(tag.CategoryId, UserId))
-            {
-                ModelState.AddModelError(nameof(tag.CategoryId), InvalidCategoryMsg);
-                await LoadCategoriesAsync();
-                return View(tag);
-            }
-
-            bool isUpdated = await _tagService.UpdateAsync(tag, UserId);
+            bool isUpdated = await _tagService.UpdateAsync(form, UserId);
 
             if (!isUpdated)
             {
@@ -126,14 +127,14 @@ namespace NextUp.Controllers
         [HttpGet]
         public async Task<IActionResult> Delete(int id)
         {
-            Tag? tag = await _tagService.GetByIdAsync(id, UserId);
+            TagFormViewModel? form = await _tagService.GetFormAsync(id, UserId);
 
-            if (tag == null)
+            if (form == null)
             {
                 return NotFound();
             }
 
-            return View(tag);
+            return View(form);
         }
 
         [HttpPost]

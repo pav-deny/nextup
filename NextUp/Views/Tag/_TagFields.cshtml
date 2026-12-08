@@ -1,0 +1,13 @@
+﻿@model NextUp.ViewModels.Tag.TagFormViewModel
+
+<div class="td-field">
+    <label asp-for="Name"></label>
+    <input asp-for="Name" placeholder="e.g. exam" />
+    <span asp-validation-for="Name" class="text-danger"></span>
+</div>
+
+<div class="td-field">
+    <label asp-for="CategoryId">Category</label>
+    <select asp-for="CategoryId" asp-items="@(new SelectList(Model.Categories, "Id", "Name"))"></select>
+    <span asp-validation-for="CategoryId" class="text-danger"></span>
+</div>

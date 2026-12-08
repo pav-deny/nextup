@@ -1,42 +1,24 @@
-@model NextUp.Models.Tag
+@model NextUp.ViewModels.Tag.TagFormViewModel
 
 @{
     ViewData["Title"] = "Edit tag";
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-6 col-lg-5">
-        <h1 class="mb-4">Edit tag</h1>
-        <div class="card">
-            <div class="card-body p-4">
-                <form asp-action="Edit">
-                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-                    <input type="hidden" asp-for="Id" />
+<div class="td-form-card tk-form">
+    <h1 class="tk-title">Edit tag</h1>
 
-                    <div class="mb-3">
-                        <label asp-for="Name" class="form-label"></label>
-                        <input asp-for="Name" class="form-control" />
-                        <span asp-validation-for="Name" class="text-danger"></span>
-                    </div>
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+        <input type="hidden" asp-for="Id" />
 
-                    <div class="mb-4">
-                        <label asp-for="CategoryId" class="form-label">Category</label>
-                        <select asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-select"></select>
-                        <span asp-validation-for="CategoryId" class="text-danger"></span>
-                    </div>
+        <partial name="_TagFields" model="Model" />
 
-                    <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-gradient">Save</button>
-                        <a asp-action="Index" class="btn btn-action">Cancel</a>
-                    </div>
-                </form>
-            </div>
+        <div class="td-form-actions">
+            <button type="submit" class="nu-btn">Save changes</button>
+            <a asp-action="Index" class="td-cancel">Cancel</a>
         </div>
-    </div>
+    </form>
 </div>
 
 @section Scripts {
-    @{
-        await Html.RenderPartialAsync("_ValidationScriptsPartial");
-    }
+    <partial name="_ValidationScriptsPartial" />
 }

@@ -1,39 +1,101 @@
-@model List<NextUp.Models.ToDo>
-
-<h1>To-do</h1>
-
-<form asp-action="Create" method="post" class="row g-2 mb-4">
-    <div class="col-md-6">
-        <input name="Title" class="form-control" placeholder="What needs doing?" required />
-    </div>
-    <div class="col-md-4">
-        <select name="CategoryId" class="form-select" asp-items="ViewBag.Categories"></select>
-    </div>
-    <div class="col-md-2">
-        <button type="submit" class="btn btn-primary w-100">Add</button>
-    </div>
-</form>
-
-@if (!Model.Any())
-{
-    <p class="text-muted">Nothing here yet. Add your first to-do above.</p>
+@model NextUp.ViewModels.ToDo.ToDoListViewModel
+@using NextUp.ViewModels.ToDo
+@{
+    ViewData["Title"] = "To-do";
 }
-else
-{
-    <ul class="list-group">
-        @foreach (var item in Model)
-        {
-            <li class="list-group-item d-flex align-items-center gap-3">
-                <form asp-action="Toggle" asp-route-id="@item.Id" method="post">
-                    <button type="submit" class="btn btn-sm @(item.IsCompleted ? "btn-success" : "btn-outline-secondary")">
-                        @(item.IsCompleted ? "Done" : "Open")
-                    </button>
-                </form>
-                <span class="flex-grow-1 @(item.IsCompleted ? "text-decoration-line-through text-muted" : "")">@item.Title</span>
-                <span class="badge bg-secondary">@item.Category.Name</span>
-                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Edit</a>
-                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Delete</a>
-            </li>
-        }
-    </ul>
-}
+
+<h1 class="td-title">To-do</h1>
+
+<div class="td-layout">
+    <div class="td-main">
+        <section class="td-card" aria-label="Add a to-do">
+            <form asp-action="Create" method="post" class="td-add">
+                <input name="Title" value="@Model.Form.Title" class="td-input td-grow" placeholder="What needs doing?" aria-label="Title" />
+                <select name="CategoryId" class="td-input" aria-label="Category">
+                    @foreach (var c in Model.Form.Categories)
+                    {
+                        <option value="@c.Id" selected="@(c.Id == Model.Form.CategoryId)">@c.Name</option>
+                    }
+                </select>
+                <button type="submit" class="nu-btn border-0">Add</button>
+            </form>
+            <div class="text-danger">@Html.ValidationMessage("Title")</div>
+            <div class="text-danger">@Html.ValidationMessage("CategoryId")</div>
+        </section>
+
+        <div class="td-seg" role="group" aria-label="Show">
+            @foreach (ToDoCompletionFilter f in Enum.GetValues<ToDoCompletionFilter>())
+            {
+                <a asp-action="Index" asp-route-completionFilter="@f"
+                   class="td-seg-item @(Model.CompletionFilter == f ? "td-seg-on" : "")">@f</a>
+            }
+        </div>
+
+        <section class="td-list" aria-label="To-do list">
+            @if (!Model.Items.Any())
+            {
+                <p class="td-empty">Nothing here. Add a to-do above.</p>
+            }
+            @foreach (var item in Model.Items)
+            {
+                <article class="td-row">
+                    <form asp-action="Toggle" asp-route-id="@item.Id" asp-route-completionFilter="@Model.CompletionFilter" method="post" class="m-0">
+                        <button type="submit" class="td-check @(item.IsCompleted ? "td-check-on" : "")"
+                                aria-label="@(item.IsCompleted ? "Mark as open" : "Mark as done")">
+                            <partial name="Icons/_Check" />
+                        </button>
+                    </form>
+                    <div class="td-grow @(item.IsCompleted ? "td-done" : "")">@item.Title</div>
+                    <span class="td-cat"><i class="td-dot" style="background:@item.CategoryColor"></i>@item.CategoryName</span>
+                    <div class="td-actions">
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="td-icon" aria-label="Edit @item.Title" title="Edit">
+                            <partial name="Icons/_Edit" />
+                        </a>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="td-icon td-icon-danger" aria-label="Delete @item.Title" title="Delete">
+                            <partial name="Icons/_Trash" />
+                        </a>
+                    </div>
+                </article>
+            }
+        </section>
+    </div>
+
+    <aside class="td-side">
+        <section class="td-card" aria-label="Progress">
+            <div class="td-muted">Progress</div>
+            <div class="td-big">@Model.DonePercent%</div>
+            <div class="td-bar" role="progressbar" aria-valuenow="@Model.DonePercent" aria-valuemin="0" aria-valuemax="100">
+                <span id="todoBar" data-percent="@Model.DonePercent" style="width:@(Model.DonePercent)%"></span>
+            </div>
+            <script>
+                            (function () {
+                                var bar = document.getElementById('todoBar');
+                                var target = Number(bar.dataset.percent);
+                                var prev = target;
+                                try {
+                                    var saved = localStorage.getItem('todoProgress');
+                                    if (saved !== null) prev = Number(saved);
+                                    localStorage.setItem('todoProgress', target);
+                                } catch (e) { }
+
+                                bar.style.width = prev + '%';
+                                requestAnimationFrame(function () {
+                                    requestAnimationFrame(function () { bar.style.width = target + '%'; });
+                                });
+                            })();
+            </script>
+            <div class="td-muted">@Model.DoneCount of @Model.TotalCount done</div>
+        </section>
+
+        <section class="td-card" aria-label="Still open by category">
+            <div class="td-muted">Still open by category</div>
+            @foreach (var c in Model.OpenByCategory)
+            {
+                <div class="td-cat-row">
+                    <span class="td-cat"><i class="td-dot" style="background:@c.CategoryColor"></i>@c.CategoryName</span>
+                    <b>@c.Count</b>
+                </div>
+            }
+        </section>
+    </aside>
+</div>

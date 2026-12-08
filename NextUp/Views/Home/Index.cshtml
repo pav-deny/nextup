@@ -1,149 +1,224 @@
-﻿@using System.Globalization
-@using static NextUp.Common.ValidationConstants.CommonCategoryConstants
-@model IEnumerable<NextUp.Models.TaskItem>
+﻿@model NextUp.ViewModels.Dashboard.DashboardViewModel
+@using System.Globalization
 
 @{
-    ViewData["Title"] = "Home";
+    ViewData["Title"] = "Dashboard";
+    CultureInfo inv = CultureInfo.InvariantCulture;
 
-    var culture = CultureInfo.InvariantCulture;
-    var now = DateTime.Now;
-    var today = now.Date;
+    int hour = DateTime.Now.Hour;
+    string part = hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
 
-    var comingUp = Model.Where(t => t.DueDateTime >= now).Take(8).GroupBy(t => t.DueDateTime.Date);
+    string subline = Model.TodayCount == 0
+        ? "Nothing due today. Enjoy the calm."
+        : Model.TodayCount == 1
+            ? "1 thing needs you today."
+            : $"{Model.TodayCount} things need you today.";
 
-    var byCategory = Model
-        .Where(t => t.DueDateTime >= now && t.Category != null)
-        .GroupBy(t => t.CategoryId)
-        .Select(g => new
-        {
-            Name = g.First().Category!.Name,
-            Color = g.First().Category!.ColorHex,
-            Count = g.Count()
-        })
-        .OrderByDescending(x => x.Count)
-        .ToList();
+    string NextWhen(DateTime due)
+    {
+        int days = (due.Date - DateTime.Today).Days;
+        string day = days == 0 ? "today" : days == 1 ? "tomorrow" : due.ToString("dddd, dd.MM", inv);
+        return $"{day}, {due.ToString("HH:mm", inv)}";
+    }
 
-    int maxCount = byCategory.Any() ? byCategory.Max(x => x.Count) : 1;
-
-    var firstOfMonth = new DateTime(today.Year, today.Month, 1);
-    int offset = ((int)firstOfMonth.DayOfWeek + 6) % 7;
-    int daysInMonth = DateTime.DaysInMonth(today.Year, today.Month);
-
-    var byDay = Model
-        .Where(t => t.DueDateTime.Year == today.Year && t.DueDateTime.Month == today.Month)
-        .GroupBy(t => t.DueDateTime.Day)
-        .ToDictionary(g => g.Key, g => g.ToList());
+    double circumference = 2 * Math.PI * 40;
+    double dash = circumference * Model.DonePercent / 100;
+    int maxLoad = Model.Workload.Any() ? Model.Workload.Max(c => c.Count) : 1;
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
-    <div>
-        <h1 class="home-title mb-2">Coming <span class="home-gradient">up next</span></h1>
-    </div>
-    <a class="btn btn-gradient" asp-controller="Task" asp-action="Create">New task</a>
-</div>
+<div class="db">
 
-<div class="row g-4">
-    <div class="col-lg-7">
-        <section class="home-panel" aria-labelledby="cu-h">
-            <div class="d-flex align-items-baseline justify-content-between gap-3 mb-2">
-                <h2 id="cu-h" class="panel-title">Coming up</h2>
-                <a asp-controller="Task" asp-action="Index">All tasks</a>
+    <div class="db-row">
+        <section class="db-hello">
+            <div>
+                <h1 class="db-h1">Good @part, @Model.DisplayName</h1>
+                <p class="db-sub">@subline</p>
             </div>
-
-            @if (!comingUp.Any())
-            {
-                <p class="text-secondary mt-4 mb-0">Nothing coming up. Create a task to get started.</p>
-            }
-
-            @foreach (var group in comingUp)
-            {
-                string label = group.Key == today ? "Today"
-                             : group.Key == today.AddDays(1) ? "Tomorrow"
-                             : group.Key.ToString("dddd, MMM d", culture);
-
-                <p class="up-label">@label</p>
-                @foreach (var item in group)
+            <div class="db-chips">
+                @foreach (var c in Model.TodayByCategory)
                 {
-                    <div class="up-row">
-                        <span class="up-time">@item.DueDateTime.ToString("HH:mm")</span>
-                        <span class="up-title">@item.Title</span>
-                        <div class="up-meta">
-                            <span class="up-chip" style="--c:@(item.Category?.ColorHex ?? "#D1D1D1")">
-                                <span class="up-dot"></span>@item.Category?.Name
-                            </span>
-                            @foreach (var tt in item.TaskTags)
-                            {
-                                <span class="up-tag @(tt.Tag.CategoryId == GlobalCategoryId ? "is-global" : "")">@tt.Tag.Name</span>
-                            }
-                        </div>
-                    </div>
+                    <span class="db-chip">@c.Count @c.CategoryName today</span>
                 }
+                @foreach (var c in Model.TomorrowByCategory)
+                {
+                    <span class="db-chip">@c.Count @c.CategoryName tomorrow</span>
+                }
+            </div>
+        </section>
+
+        <section class="db-next" aria-label="Next up">
+            <div class="db-next-label">NEXT UP</div>
+
+            @if (Model.Next == null)
+            {
+                <div class="db-next-line">Nothing coming up.</div>
+                <a asp-controller="Task" asp-action="Create" class="db-next-link">Add a task</a>
+            }
+            else
+            {
+                <div class="db-next-line">
+                    <span class="db-next-title" style="color:@Model.Next.CategoryColor">@Model.Next.Title</span>
+                    @NextWhen(Model.Next.DueDateTime)
+                </div>
+
+                <div id="countdown" role="timer" class="db-count"
+                     data-target="@Model.Next.DueDateTime.ToString("yyyy-MM-ddTHH:mm:ss", inv)">
+                    <span class="db-count-small">in</span>
+                    <span class="db-count-num" id="cd-h">0</span><span class="db-count-small db-count-gap">h</span>
+                    <span class="db-count-num" id="cd-m">00</span><span class="db-count-small db-count-gap">m</span>
+                    <span class="db-count-num" id="cd-s">00</span><span class="db-count-small">s</span>
+                </div>
+
+                <div class="db-next-bar" aria-hidden="true"><div id="cd-bar"></div></div>
             }
         </section>
     </div>
 
-    <div class="col-lg-5">
-        <div class="d-flex flex-column gap-4">
+    <div class="db-row">
+        <section class="db-card db-week">
+            <div class="db-label">THIS WEEK</div>
 
-            <section class="home-panel panel-auto" aria-labelledby="cal-h">
-                <h2 id="cal-h" class="panel-title mb-3">@today.ToString("MMMM yyyy", culture)</h2>
+            <div class="db-days">
+                @foreach (var day in Model.Days)
+                {
+                    <a asp-action="Index" asp-route-date="@day.Date.ToString("yyyy-MM-dd", inv)"
+                       class="db-day @(day.IsSelected ? "db-day-on" : "")"
+                       aria-current="@(day.IsToday ? "date" : null)">
+                        <span class="db-day-name">@day.Date.ToString("ddd", inv)</span>
+                        <span class="db-day-num">@day.Date.Day</span>
+                        <span class="db-dots">
+                            @foreach (string color in day.CategoryColors)
+                            {
+                                <i class="db-dot" style="background:@color"></i>
+                            }
+                        </span>
+                    </a>
+                }
+            </div>
 
-                <div class="cal-grid">
-                    @foreach (var d in new[] { "Mo", "Tu", "We", "Th", "Fr", "Sa", "Su" })
+            <div class="db-events">
+                @foreach (var t in Model.SelectedDayTasks)
+                {
+                    <div class="db-event" style="--c:@t.CategoryColor">
+                        <span>@t.Title</span>
+                        <span class="db-event-time">@t.DueDateTime.ToString("HH:mm", inv)</span>
+                    </div>
+                }
+
+                @if (!Model.SelectedDayTasks.Any())
+                {
+                    <div class="db-none">
+                        <span>Nothing planned for this day.</span>
+                        <a asp-controller="Task" asp-action="Create">Add a task</a>
+                    </div>
+                }
+            </div>
+        </section>
+
+        <section class="db-card db-donut-card" aria-label="To-do progress">
+            <div class="db-label">TO-DO DONE</div>
+            <div class="db-donut-wrap">
+                <div class="db-donut">
+                    <svg viewBox="0 0 100 100" width="132" height="132" role="img" aria-label="@Model.DonePercent percent of the to-dos are done">
+                        <defs>
+                            <linearGradient id="donut" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0" stop-color="#FF8C5A" />
+                                <stop offset="1" stop-color="#D15CC9" />
+                            </linearGradient>
+                        </defs>
+                        <circle cx="50" cy="50" r="40" fill="none" stroke-width="9" style="stroke:var(--track)" />
+                        <circle cx="50" cy="50" r="40" fill="none" stroke="url(#donut)" stroke-width="9" stroke-linecap="round"
+                                stroke-dasharray="@dash.ToString("0.0", inv) @((circumference - dash).ToString("0.0", inv))"
+                                transform="rotate(-90 50 50)" />
+                    </svg>
+                    <div class="db-donut-pct">@Model.DonePercent%</div>
+                </div>
+                <div class="db-donut-sub">@Model.DoneCount of @Model.TotalCount done</div>
+            </div>
+        </section>
+    </div>
+
+    <div class="db-row">
+        <section class="db-card db-half">
+            <div class="db-card-head">
+                <div class="db-label">TO-DO</div>
+                <a asp-controller="ToDo" asp-action="Index" class="db-link">View all</a>
+            </div>
+
+            @if (!Model.OpenToDos.Any())
+            {
+                <p class="db-empty">Nothing left to do.</p>
+            }
+            else
+            {
+                <ul class="db-todos">
+                    @foreach (var td in Model.OpenToDos)
                     {
-                        <div class="cal-head">@d</div>
+                        <li>
+                            <i class="db-dot" style="background:@td.CategoryColor"></i>
+                            <span class="db-todo-title">@td.Title</span>
+                            <span class="db-catpill" style="--c:@td.CategoryColor">@td.CategoryName</span>
+                        </li>
                     }
+                </ul>
+            }
+        </section>
 
-                    @for (int i = 0; i < offset; i++)
+        <section class="db-card db-half">
+            <div class="db-card-head">
+                <div class="db-label">WORKLOAD THIS WEEK</div>
+                <a asp-controller="Task" asp-action="Index" class="db-link">All tasks</a>
+            </div>
+
+            @if (!Model.Workload.Any())
+            {
+                <p class="db-empty">No tasks this week.</p>
+            }
+            else
+            {
+                <div class="db-load">
+                    @foreach (var l in Model.Workload)
                     {
-                        <div></div>
-                    }
-
-                    @for (int day = 1; day <= daysInMonth; day++)
-                    {
-                        bool has = byDay.TryGetValue(day, out var dayTasks);
-                        bool isToday = day == today.Day;
-                        bool isPast = day < today.Day;
-
-                        <div class="cal-day @(isToday ? "is-today" : "") @(isPast ? "is-past" : "")"
-                             title="@(has ? string.Join(", ", dayTasks!.Select(t => t.Title)) : "")">
-                            <span class="cal-num">@day</span>
-                            <span class="cal-dots">
-                                @if (has)
-                                {
-                                    @foreach (var t in dayTasks!.Take(3))
-                                    {
-                                        <span class="cal-dot" style="background:@(t.Category?.ColorHex ?? "#D1D1D1")"></span>
-                                    }
-                                }
-                            </span>
+                        <div>
+                            <div class="db-load-row">
+                                <span>@l.CategoryName</span>
+                                <span class="db-load-count">@l.Count @(l.Count == 1 ? "task" : "tasks")</span>
+                            </div>
+                            <div class="db-load-track">
+                                <div style="width:@((100 * l.Count / maxLoad).ToString(inv))%;background:@l.CategoryColor"></div>
+                            </div>
                         </div>
                     }
                 </div>
-            </section>
-
-            <section class="home-panel panel-auto" aria-labelledby="bc-h">
-                <h2 id="bc-h" class="panel-title mb-4">By category</h2>
-
-                @if (!byCategory.Any())
-                {
-                    <p class="home-subtitle mb-0">No upcoming tasks yet.</p>
-                }
-
-                @foreach (var c in byCategory)
-                {
-                    <div class="cat-bar">
-                        <div class="d-flex justify-content-between small mb-1">
-                            <span>@c.Name</span>
-                            <span class="home-subtitle">@c.Count @(c.Count == GlobalCategoryId ? "task" : "tasks")</span>
-                        </div>
-                        <div class="cat-track">
-                            <div class="cat-fill" style="width:@(c.Count * 100 / maxCount)%; background:@c.Color"></div>
-                        </div>
-                    </div>
-                }
-            </section>
-
-        </div>
+            }
+        </section>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var el = document.getElementById('countdown');
+            if (!el) return;
+
+            var target = new Date(el.dataset.target);
+            var h = document.getElementById('cd-h');
+            var m = document.getElementById('cd-m');
+            var s = document.getElementById('cd-s');
+            var bar = document.getElementById('cd-bar');
+
+            function pad(n) { return String(n).padStart(2, '0'); }
+
+            function tick() {
+                var rem = Math.max(0, Math.floor((target - new Date()) / 1000));
+                h.textContent = Math.floor(rem / 3600);
+                m.textContent = pad(Math.floor((rem % 3600) / 60));
+                s.textContent = pad(rem % 60);
+                bar.style.width = (rem >= 86400 ? 0 : 100 - rem / 864) + '%';
+            }
+
+            tick();
+            setInterval(tick, 1000);
+        })();
+    </script>
+}

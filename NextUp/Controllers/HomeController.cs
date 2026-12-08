@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using NextUp.Models;
 using NextUp.Services.Interfaces;
 using NextUp.ViewModels;
+using NextUp.ViewModels.Dashboard;
 using System.Diagnostics;
 
 namespace NextUp.Controllers
@@ -10,25 +10,24 @@ namespace NextUp.Controllers
     public class HomeController : BaseController
     {
         private readonly ILogger<HomeController> _logger;
-        private readonly ITaskService _taskService;
+        private readonly IDashboardService _dashboardService;
 
-        public HomeController(ILogger<HomeController> logger, ITaskService taskService)
+        public HomeController(ILogger<HomeController> logger, IDashboardService dashboardService)
         {
             _logger = logger;
-            _taskService = taskService;
+            _dashboardService = dashboardService;
         }
 
         [AllowAnonymous]
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(DateTime? date)
         {
             if (User.Identity?.IsAuthenticated != true)
             {
                 return View("Landing");
             }
 
-            List<TaskItem> upcoming = (await _taskService.GetAllAsync(UserId)).OrderBy(t => t.DueDateTime).ToList();
-
-            return View(upcoming);
+           DashboardViewModel model = await _dashboardService.GetAsync(UserId, User.Identity!.Name!, date);
+            return View(model);
         }
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

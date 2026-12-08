@@ -1,9 +1,7 @@
-﻿using Azure;
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using NextUp.Models;
 using NextUp.Services.Interfaces;
+using NextUp.ViewModels.TaskItem;
 using static NextUp.Common.ErrorMessages;
 
 namespace NextUp.Controllers
@@ -14,6 +12,7 @@ namespace NextUp.Controllers
         private readonly ITaskService _taskService;
         private readonly ICategoryService _categoryService;
         private readonly ITagService _tagService;
+        private const int PageSize = 10;
 
         public TaskController(ITaskService taskService, ICategoryService categoryService, ITagService tagService)
         {
@@ -22,79 +21,91 @@ namespace NextUp.Controllers
             _tagService = tagService;
         }
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string? search, int? categoryId, int? tagId, TaskDueFilter dueFilter = TaskDueFilter.Upcoming, int page = 1)
         {
-            List<TaskItem> tasks = await _taskService.GetAllAsync(UserId);
-            return View(tasks);
+            TaskListViewModel model = await _taskService.GetListAsync(UserId, search, categoryId, tagId, dueFilter, page, PageSize);
+
+            model.Categories = await _categoryService.GetCategoryOptionsAsync(UserId);
+            model.Tags = await _tagService.GetTagOptionsAsync(UserId);
+
+            return View(model);
+        }
+
+        private async Task FillOptionsAsync(TaskFormViewModel form)
+        {
+            form.Categories = await _categoryService.GetCategoryOptionsAsync(UserId);
+            form.Tags = await _tagService.GetTagOptionsAsync(UserId);
+        }
+
+        private async Task ValidateOwnershipAsync(TaskFormViewModel form)
+        {
+            if (!await _categoryService.IsUsableAsync(form.CategoryId, UserId))
+            {
+                ModelState.AddModelError(nameof(form.CategoryId), InvalidCategoryMsg);
+            }
+
+            if (!await _tagService.AreUsableAsync(form.SelectedTagIds, form.CategoryId, UserId))
+            {
+                ModelState.AddModelError(nameof(form.SelectedTagIds), InvalidTagMsg);
+            }
         }
 
         [HttpGet]
         public async Task<IActionResult> Create()
         {
-            await LoadFormDataAsync();
-            return View();
+            TaskFormViewModel form = new TaskFormViewModel();
+            await FillOptionsAsync(form);
+            return View(form);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(TaskItem task, List<int>? tagIds)
+        public async Task<IActionResult> Create(TaskFormViewModel form)
         {
+            await ValidateOwnershipAsync(form);
+
             if (!ModelState.IsValid)
             {
-                await LoadFormDataAsync();
-                return View(task);
+                await FillOptionsAsync(form);
+                return View(form);
             }
 
-            if (!await _categoryService.IsUsableAsync(task.CategoryId, UserId))
-            {
-                ModelState.AddModelError(nameof(task.CategoryId), InvalidCategoryMsg);
-                await LoadFormDataAsync();
-                return View(task);
-            }
-
-            await _taskService.CreateAsync(task, tagIds, UserId);
+            await _taskService.CreateAsync(form, UserId);
             return RedirectToAction(nameof(Index));
         }
 
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
-            TaskItem? task = await _taskService.GetByIdAsync(id, UserId);
+            TaskFormViewModel? form = await _taskService.GetFormAsync(id, UserId);
 
-            if (task == null)
+            if (form == null)
             {
                 return NotFound();
             }
 
-            List<int> selectedIds = task.TaskTags.Select(tt => tt.TagId).ToList();
-
-            await LoadFormDataAsync(selectedIds);
-            return View(task);
+            await FillOptionsAsync(form);
+            return View(form);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(TaskItem task, int id, List<int>? tagIds)
+        public async Task<IActionResult> Edit(TaskFormViewModel form, int id)
         {
-            if (task.Id != id)
+            if (form.Id != id)
             {
-                return BadRequest();
+                return NotFound();
             }
+
+            await ValidateOwnershipAsync(form);
 
             if (!ModelState.IsValid)
             {
-                await LoadFormDataAsync();
-                return View(task);
+                await FillOptionsAsync(form);
+                return View(form);
             }
 
-            if (!await _categoryService.IsUsableAsync(task.CategoryId, UserId))
-            {
-                ModelState.AddModelError(nameof(task.CategoryId), InvalidCategoryMsg);
-                await LoadFormDataAsync();
-                return View(task);
-            }
-
-            bool isUpdated = await _taskService.UpdateAsync(task, tagIds, UserId);
+            bool isUpdated = await _taskService.UpdateAsync(form, UserId);
 
             if (!isUpdated)
             {
@@ -107,19 +118,19 @@ namespace NextUp.Controllers
         [HttpGet]
         public async Task<IActionResult> Delete(int id)
         {
-            TaskItem? task = await _taskService.GetByIdAsync(id, UserId);
+            TaskFormViewModel? form = await _taskService.GetFormAsync(id, UserId);
 
-            if (task == null)
+            if (form == null)
             {
                 return NotFound();
             }
 
-            return View(task);
+            return View(form);
         }
 
         [HttpPost]
-        [ActionName("Delete")]
         [ValidateAntiForgeryToken]
+        [ActionName("Delete")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             bool isDeleted = await _taskService.DeleteAsync(id, UserId);
@@ -130,18 +141,6 @@ namespace NextUp.Controllers
             }
 
             return RedirectToAction(nameof(Index));
-        }
-
-        //Loads the Tags and the Categories; Used in places like the Category selection and the Tag selection
-        private async Task LoadFormDataAsync(List<int>? selectedTagIds = null)
-        {
-            List<Category> categories = await _categoryService.GetAllAsync(UserId);
-            ViewBag.Categories = new SelectList(categories, "Id", "Name");
-
-            List<Tag> tags = await _tagService.GetAllAsync(UserId);
-            ViewBag.TagList = tags;
-            ViewBag.SelectedTagIds = selectedTagIds ?? new List<int>(); //Shows which tags are selected (Used in Edit)
-            //If there are none, it creates an empty list
         }
     }
 }

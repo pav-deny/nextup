@@ -1,23 +1,34 @@
-@model NextUp.Models.ToDo
+@model NextUp.ViewModels.ToDo.ToDoFormViewModel
+@{
+    ViewData["Title"] = "Edit to-do";
+}
 
-<h1>Edit to-do</h1>
+<h1 class="td-title">Edit to-do</h1>
 
-<form asp-action="Edit" asp-route-id="@Model.Id" method="post">
-    <input type="hidden" asp-for="Id" />
-    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-    <div class="mb-3">
-        <label asp-for="Title" class="form-label"></label>
-        <input asp-for="Title" class="form-control" />
-        <span asp-validation-for="Title" class="text-danger"></span>
-    </div>
-    <div class="mb-3">
-        <label asp-for="CategoryId" class="form-label"></label>
-        <select asp-for="CategoryId" class="form-select" asp-items="ViewBag.Categories"></select>
-        <span asp-validation-for="CategoryId" class="text-danger"></span>
-    </div>
-    <button type="submit" class="btn btn-primary">Save</button>
-    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
-</form>
+<section class="td-card td-form-card">
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="td-field">
+            <label asp-for="Title" class="td-muted"></label>
+            <input asp-for="Title" class="td-input w-100" />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+
+        <div class="td-field">
+            <label asp-for="CategoryId" class="td-muted"></label>
+            <select asp-for="CategoryId" class="td-input w-100"
+                    asp-items="@(new SelectList(Model.Categories, "Id", "Name"))"></select>
+            <span asp-validation-for="CategoryId" class="text-danger"></span>
+        </div>
+
+        <div class="td-form-actions">
+            <button type="submit" class="nu-btn border-0">Save</button>
+            <a asp-action="Index" class="td-cancel">Cancel</a>
+        </div>
+    </form>
+</section>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
