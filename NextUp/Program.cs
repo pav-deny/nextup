@@ -49,10 +49,11 @@ namespace NextUp
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
             {
-                app.UseExceptionHandler("/Home/Error");
-                // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+                app.UseExceptionHandler("/Error/ServerError");
                 app.UseHsts();
             }
+
+            app.UseStatusCodePagesWithReExecute("/Error/Status", "?code={0}");
 
             app.UseHttpsRedirection();
             app.UseStaticFiles();
