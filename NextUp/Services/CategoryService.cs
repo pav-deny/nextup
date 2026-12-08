@@ -47,11 +47,11 @@ namespace NextUp.Services
             }
 
 
-            List<TaskTag> taskTags =await _context.TaskTags
+            List<TaskTag> taskTags = await _context.TaskTags
                 .Where(tt => tt.Task.CategoryId == id || tt.Tag.CategoryId == id)
                 .ToListAsync();
 
-            List<TaskItem> taskItems =await _context.Tasks
+            List<TaskItem> taskItems = await _context.Tasks
                 .Where(t => t.CategoryId == id && t.UserId == userId)
                 .ToListAsync();
 
@@ -74,14 +74,14 @@ namespace NextUp.Services
             return DeleteResult.Deleted;
         }
 
-        public async Task<CategoryListViewModel> GetAllAsync(string userId)
+        public async Task<CategoryListViewModel> GetListAsync(string userId)
         {
             List<CategoryItemViewModel> items = await _context.Categories
                 .OwnedByOrShared(userId)
                 .OrderBy(c => c.Id != GlobalCategoryId)
                 .ThenBy(c => c.Name)
                 .Select(c => new CategoryItemViewModel
-                { 
+                {
                     Id = c.Id,
                     Name = c.Name,
                     Color = c.ColorHex,
@@ -103,7 +103,7 @@ namespace NextUp.Services
                 .OwnedBy(userId)
                 .Where(c => c.Id == id)
                 .Select(c => new CategoryFormViewModel
-                { 
+                {
                     Id = c.Id,
                     Name = c.Name,
                     Color = c.ColorHex
@@ -144,12 +144,7 @@ namespace NextUp.Services
                 }).ToListAsync();
         }
 
-        public async Task<bool> IsDuplicateAsync(Category category, string userId)
-        {
-            return await _context.Categories.
-                OwnedByOrShared(userId)
-                .AnyAsync(c => c.Name == category.Name && c.Id != category.Id);
-        }
+        
 
         public async Task<bool> IsUsableAsync(int categoryId, string userId)
         {
@@ -162,7 +157,7 @@ namespace NextUp.Services
             {
                 return false;
             }
-            
+
             Category? category = await _context.Categories.FindOwnedAsync(form.Id, userId);
 
             if (category == null)
@@ -175,6 +170,13 @@ namespace NextUp.Services
 
             await _context.SaveChangesAsync();
             return true;
+        }
+
+        public async Task<bool> IsDuplicateAsync(string name, string userId, int? excludeId)
+        {
+            return await _context.Categories
+                .OwnedByOrShared(userId)
+                .AnyAsync(c => c.Name == name && c.Id != excludeId);
         }
     }
 }
