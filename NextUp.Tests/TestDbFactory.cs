@@ -16,6 +16,9 @@ namespace NextUp.Tests
                 .UseInMemoryDatabase(Guid.NewGuid().ToString())
                 .Options;
 
+            ApplicationDbContext context = new ApplicationDbContext(options);
+            context.Database.EnsureCreated();
+
             return new ApplicationDbContext(options);
         }
     }
