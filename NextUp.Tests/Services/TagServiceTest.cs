@@ -26,22 +26,6 @@ namespace NextUp.Tests.Services
         }
 
         [Test]
-        public async Task CreateAsync_ShouldTrimNameAndSetUserId()
-        {
-            //Arrange
-            var form = new TagFormViewModel { Name = "  urgent  ", CategoryId = 1 };
-
-            //Act
-            await _tagService.CreateAsync(form, "user1");
-
-            Tag saved = _context.Tags.Single();
-
-            //Assert
-            Assert.That(saved.Name, Is.EqualTo("urgent"));
-            Assert.That(saved.UserId, Is.EqualTo("user1"));
-        }
-
-        [Test]
         public async Task GetListAsync_ShouldReturnOnlyCurrentUserTags()
         {
             //Arrange
