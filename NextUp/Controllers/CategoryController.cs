@@ -4,6 +4,8 @@ using NextUp.Services.Interfaces;
 using static NextUp.Common.ValidationConstants.CommonCategoryConstants;
 using static NextUp.Common.ErrorMessages;
 using Microsoft.AspNetCore.Authorization;
+using NextUp.ViewModels.Category;
+using NextUp.Common;
 
 namespace NextUp.Controllers
 {
@@ -19,74 +21,77 @@ namespace NextUp.Controllers
 
         public async Task<IActionResult> Index()
         {
-            List<Category> categories = await _service.GetAllAsync(UserId);
-            return View(categories);
+            CategoryListViewModel model = await _service.GetListAsync(UserId);
+            return View(model);
+        }
+
+        private async Task ValidateDuplicateAsync(CategoryFormViewModel form)
+        {
+            if (string.IsNullOrWhiteSpace(form.Name))
+            {
+                return;
+            }
+
+            int? excludedId = form.Id == 0 ? null : form.Id;
+
+            if (await _service.IsDuplicateAsync(form.Name.Trim(), UserId, excludedId))
+            {
+                ModelState.AddModelError(nameof(form.Name), DuplicateCategoryMsg);
+            }
         }
 
         [HttpGet]
         public IActionResult Create()
         {
-            return View();
+            CategoryFormViewModel form = new CategoryFormViewModel { Color = "#fa7825" };
+            return View(form);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Category category)
+        public async Task<IActionResult> Create(CategoryFormViewModel form)
         {
+            await ValidateDuplicateAsync(form);
+
             if (!ModelState.IsValid)
             {
-                return View(category);
+                return View(form);
             }
 
-            if (await _service.IsDuplicateAsync(category, UserId))
-            {
-                ModelState.AddModelError(nameof(category.Name), DuplicateCategoryMsg);
-                return View(category);
-            }
-
-            await _service.CreateAsync(category, UserId);
+            await _service.CreateAsync(form, UserId);
             return RedirectToAction(nameof(Index));
         }
 
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
-            if (id == GlobalCategoryId) //Global category (id = 1) can't be edited
-            {
-                return RedirectToAction(nameof(Index));
-            }
+            CategoryFormViewModel? form = await _service.GetFormAsync(id, UserId);
 
-            Category? category = await _service.GetByIdAsync(id, UserId);
-
-            if (category == null)
+            if (form == null)
             {
                 return NotFound();
             }
 
-            return View(category);
+            return View(form);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, Category category)
+        public async Task<IActionResult> Edit(int id, CategoryFormViewModel form)
         {
-            if (id != category.Id || id == GlobalCategoryId) //Global category (id = 1) can't be edited
+            if (id != form.Id)
             {
-                return BadRequest();
+                return NotFound();
             }
+
+            await ValidateDuplicateAsync(form);
 
             if (!ModelState.IsValid)
             {
-                return View(category);
+                return View(form);
             }
 
-            if (await _service.IsDuplicateAsync(category, UserId))
-            {
-                ModelState.AddModelError(nameof(category.Name), DuplicateCategoryMsg);
-                return View(category);
-            }
-
-            bool isUpdated = await _service.UpdateAsync(category, UserId);
+            bool isUpdated = await _service.UpdateAsync(form, UserId);
 
             if (!isUpdated)
             {
@@ -99,19 +104,14 @@ namespace NextUp.Controllers
         [HttpGet]
         public async Task<IActionResult> Delete(int id)
         {
-            if (id == GlobalCategoryId) // Global category (id = 1) can't be deleted
-            {
-                return RedirectToAction(nameof(Index));
-            }
+            CategoryDeleteViewModel? model = await _service.GetDeleteAsync(id, UserId);
 
-            Category? category = await _service.GetByIdAsync(id, UserId);
-
-            if (category == null)
+            if (model == null)
             {
                 return NotFound();
             }
 
-            return View(category);
+            return View(model);
         }
 
         [HttpPost]
@@ -119,11 +119,16 @@ namespace NextUp.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            bool isDeleted = await _service.DeleteAsync(id, UserId);
+            DeleteResult result = await _service.DeleteAsync(id, UserId);
 
-            if (!isDeleted)
+            if (result == DeleteResult.NotFound)
             {
                 return NotFound();
+            }
+
+            if (result == DeleteResult.Protected)
+            {
+                TempData["Error"] = "The Global category can't be deleted";
             }
 
             return RedirectToAction(nameof(Index));
