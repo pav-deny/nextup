@@ -59,6 +59,11 @@ namespace NextUp.Controllers
                 return View(form);
             }
 
+            if (await _tagService.IsDuplicateAsync(form.Name, form.CategoryId, UserId, null))
+            {
+                ModelState.AddModelError(nameof(form.Name), DuplicateTagMsg);
+            }
+
             await _tagService.CreateAsync(form, UserId);
             return RedirectToAction(nameof(Index));
         }
@@ -92,6 +97,11 @@ namespace NextUp.Controllers
             {
                 await FillOptionsAsync(form);
                 return View(form);
+            }
+
+            if (await _tagService.IsDuplicateAsync(form.Name, form.CategoryId, UserId, form.Id))
+            {
+                ModelState.AddModelError(nameof(form.Name), DuplicateTagMsg);
             }
 
             bool isUpdated = await _tagService.UpdateAsync(form, UserId);

@@ -81,10 +81,13 @@ namespace NextUp.Services
             return new TagListViewModel { Items = items, };
         }
 
-        public async Task<bool> IsDuplicateAsync(Tag tag, string userId)
+        public async Task<bool> IsDuplicateAsync(string name, int categoryId, string userId, int? excludeId)
         {
-            return await _context.Tags.OwnedBy(userId).AnyAsync(t => t.Name == tag.Name && t.CategoryId == tag.CategoryId && t.Id != tag.Id);
-            //Duplicate tags are tags that have the same name and are in the same category
+            return await _context.Tags
+                .OwnedBy(userId)
+                .AnyAsync(t => t.Name == name
+                            && t.CategoryId == categoryId
+                            && t.Id != excludeId);
         }
 
         public async Task<bool> UpdateAsync(TagFormViewModel form, string userId)

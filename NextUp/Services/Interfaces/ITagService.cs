@@ -11,7 +11,7 @@ namespace NextUp.Services.Interfaces
         Task CreateAsync(TagFormViewModel form, string userId);
         Task<bool> UpdateAsync(TagFormViewModel form, string userId);
         Task<bool> DeleteAsync(int id, string userId);
-        Task<bool> IsDuplicateAsync(TagFormViewModel form, string userId);
+        Task<bool> IsDuplicateAsync(string name, int categoryId, string userId, int? excludeId);
         Task<bool> AreUsableAsync(List<int> tagIds, int categoryId, string userId);
         Task<IEnumerable<TagOptionViewModel>> GetTagOptionsAsync(string userId);
     }
