@@ -1,0 +1,62 @@
+﻿@model NextUp.Areas.Admin.ViewModels.AdminStatsViewModel
+
+@{
+    ViewData["Title"] = "Admin";
+}
+
+<div class="ad-wrap">
+    <h1 class="ad-title">Admin overview</h1>
+    <p class="ad-sub">Totals across all accounts.</p>
+
+    <div class="ad-grid">
+        <div class="ad-card">
+            <span class="ad-num">@Model.UserCount</span>
+            <span class="ad-label">Users</span>
+        </div>
+        <div class="ad-card">
+            <span class="ad-num">@Model.TaskCount</span>
+            <span class="ad-label">Tasks</span>
+        </div>
+        <div class="ad-card">
+            <span class="ad-num">@Model.ToDoCount</span>
+            <span class="ad-label">To-dos</span>
+        </div>
+        <div class="ad-card">
+            <span class="ad-num">@Model.CategoryCount</span>
+            <span class="ad-label">Categories</span>
+        </div>
+        <div class="ad-card">
+            <span class="ad-num">@Model.TagCount</span>
+            <span class="ad-label">Tags</span>
+        </div>
+    </div>
+
+    <h2 class="ad-h2">Most active users</h2>
+
+    @if (!Model.TopUsers.Any())
+    {
+        <p class="ad-sub">No users yet.</p>
+    }
+    else
+    {
+        <table class="ad-table">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Tasks</th>
+                    <th>To-dos</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model.TopUsers)
+                {
+                    <tr>
+                        <td>@user.UserName</td>
+                        <td>@user.TaskCount</td>
+                        <td>@user.ToDoCount</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
