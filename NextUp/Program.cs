@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using NextUp.Areas.Admin.Services;
+using NextUp.Areas.Admin.Services.Interfaces;
 using NextUp.Data;
 using NextUp.Models;
 using NextUp.Services;
@@ -26,6 +28,7 @@ namespace NextUp
             builder.Services.AddScoped<ITaskService, TaskService>();
             builder.Services.AddScoped<IToDoService, ToDoService>();
             builder.Services.AddScoped<IDashboardService, DashboardService>();
+            builder.Services.AddScoped<IAdminService, AdminService>();
 
             builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
             {
