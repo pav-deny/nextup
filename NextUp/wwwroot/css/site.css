@@ -2044,3 +2044,33 @@ main {
         font-weight: 600;
         font-size: .85rem;
     }
+
+/*Errors*/
+.er-wrap {
+    max-width: 520px;
+    margin: 80px auto;
+    padding: 0 16px;
+    text-align: center;
+}
+
+.er-code {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 6rem;
+    font-weight: 700;
+    line-height: 1;
+    background: linear-gradient(90deg, #E8501F, #C23A8F, #7B4DD6);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.er-title {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin: 12px 0 8px;
+}
+
+.er-text {
+    opacity: .75;
+    margin-bottom: 24px;
+}
