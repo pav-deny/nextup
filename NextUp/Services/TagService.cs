@@ -99,8 +99,8 @@ namespace NextUp.Services
                 return false;
             }
 
-            tag.Name = tag.Name;
-            tag.CategoryId = tag.CategoryId;
+            tag.Name = form.Name;
+            tag.CategoryId = form.CategoryId;
 
             await _context.SaveChangesAsync();
             return true;
