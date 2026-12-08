@@ -2074,3 +2074,37 @@ main {
     opacity: .75;
     margin-bottom: 24px;
 }
+
+/*Login and Signup*/
+.au-title {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.au-sub {
+    opacity: .75;
+    margin: 4px 0 20px;
+}
+
+.au-submit {
+    width: 100%;
+    justify-content: center;
+}
+
+.au-switch {
+    margin: 18px 0 0;
+    text-align: center;
+    opacity: .85;
+}
+
+    .au-switch a {
+        font-weight: 600;
+        text-decoration: none;
+        color: #C23A8F;
+    }
+
+        .au-switch a:hover {
+            color: #E8501F;
+            text-decoration: underline;
+        }

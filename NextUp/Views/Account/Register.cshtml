@@ -4,48 +4,43 @@
     ViewData["Title"] = "Create account";
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-8 col-lg-5">
-        <h1 class="mb-4">Create account</h1>
-        <div class="card">
-            <div class="card-body p-4">
-                <form asp-action="Register">
-                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="td-form-card tk-form">
+    <h1 class="au-title">Create your account</h1>
+    <p class="au-sub">Start planning in under a minute.</p>
 
-                    <div class="mb-3">
-                        <label asp-for="UserName" class="form-label"></label>
-                        <input asp-for="UserName" class="form-control" autocomplete="username" />
-                        <span asp-validation-for="UserName" class="text-danger"></span>
-                    </div>
+    <form asp-action="Register" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
-                    <div class="mb-3">
-                        <label asp-for="Password" class="form-label"></label>
-                        <input asp-for="Password" class="form-control" autocomplete="new-password" />
-                        <span asp-validation-for="Password" class="text-danger"></span>
-                    </div>
-
-                    <div class="mb-3">
-                        <label asp-for="ConfirmPassword" class="form-label"></label>
-                        <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
-                        <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
-                    </div>
-
-                    <div class="form-check mb-4">
-                        <input type="checkbox" class="form-check-input" id="showPasswords" />
-                        <label class="form-check-label" for="showPasswords">Show passwords</label>
-                    </div>
-
-                    <div class="d-flex align-items-center flex-wrap gap-3">
-                        <button type="submit" class="btn btn-gradient">Create account</button>
-                        <span class="home-subtitle">
-                            Already have an account?
-                            <a asp-action="Login">Log in</a>
-                        </span>
-                    </div>
-                </form>
-            </div>
+        <div class="mb-3">
+            <label asp-for="UserName" class="form-label"></label>
+            <input asp-for="UserName" class="form-control" autocomplete="username" />
+            <span asp-validation-for="UserName" class="text-danger"></span>
         </div>
-    </div>
+
+        <div class="mb-3">
+            <label asp-for="Password" class="form-label"></label>
+            <input asp-for="Password" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="Password" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ConfirmPassword" class="form-label"></label>
+            <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+        </div>
+
+        <div class="form-check mb-4">
+            <input type="checkbox" class="form-check-input" id="showPasswords" />
+            <label class="form-check-label" for="showPasswords">Show passwords</label>
+        </div>
+
+        <button type="submit" class="nu-btn au-submit">Create account</button>
+
+        <p class="au-switch">
+            Already have an account?
+            <a asp-action="Login">Log in</a>
+        </p>
+    </form>
 </div>
 
 @section Scripts {
