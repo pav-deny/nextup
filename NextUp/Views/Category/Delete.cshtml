@@ -1,33 +1,31 @@
-@model NextUp.Models.Category
+@model NextUp.ViewModels.Category.CategoryDeleteViewModel
 
 @{
     ViewData["Title"] = "Delete category";
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-6 col-lg-5">
-        <h1 class="mb-4">Delete category</h1>
-        <div class="card">
-            <div class="card-body p-4">
-                <p>Are you sure you want to delete this category?</p>
+<div class="td-form-card tk-form">
+    <h1 class="tk-title">Delete category?</h1>
+    <p class="tk-muted">This can't be undone.</p>
 
-                <div class="d-flex align-items-center gap-3 mb-3">
-                    <span class="d-block rounded" style="width:28px;height:28px;background:@Model.ColorHex"></span>
-                    <span class="fs-5 fw-semibold">@Model.Name</span>
-                </div>
-
-                <p class="small mb-4" style="color:#E32B2B">
-                    This also deletes all of the category's tags and task and CAN'T BE UNDONE!
-                </p>
-
-                <form asp-action="Delete">
-                    <input type="hidden" asp-for="Id" />
-                    <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-action btn-action-danger">Delete</button>
-                        <a asp-action="Index" class="btn btn-action">Cancel</a>
-                    </div>
-                </form>
+    <div class="tk-card tk-confirm">
+        <div class="tk-main">
+            <div class="tk-name">@Model.Name</div>
+            <div class="tk-meta">
+                <span>
+                    This will also delete
+                    @Model.TaskCount @(Model.TaskCount == 1 ? "task" : "tasks"),
+                    @Model.ToDoCount @(Model.ToDoCount == 1 ? "to-do" : "to-dos") and
+                    @Model.TagCount @(Model.TagCount == 1 ? "tag" : "tags").
+                </span>
             </div>
         </div>
     </div>
+
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+        <div class="td-form-actions">
+            <button type="submit" class="nu-btn">Delete everything</button>
+            <a asp-action="Index" class="td-cancel">Cancel</a>
+        </div>
+    </form>
 </div>

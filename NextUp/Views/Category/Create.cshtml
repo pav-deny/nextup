@@ -1,48 +1,22 @@
-@model NextUp.Models.Category
+@model NextUp.ViewModels.Category.CategoryFormViewModel
 
 @{
     ViewData["Title"] = "New category";
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-6 col-lg-5">
-        <h1 class="mb-4">New category</h1>
-        <div class="card">
-            <div class="card-body p-4">
-                <form asp-action="Create">
-                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="td-form-card tk-form">
+    <h1 class="tk-title">New category</h1>
 
-                    <div class="mb-3">
-                        <label asp-for="Name" class="form-label"></label>
-                        <input asp-for="Name" class="form-control" />
-                        <span asp-validation-for="Name" class="text-danger"></span>
-                    </div>
+    <form asp-action="Create" method="post">
+        <partial name="_CategoryFields" model="Model" />
 
-                    <div class="mb-4">
-                        <label class="form-label">Color</label>
-                        <div class="color-options">
-                            @foreach (var color in new[] { "#FF8C5A", "#D15CC9", "#4C6EF5", "#35D0A0", "#F5C451", "#FF6B6B", "#8B5CF6", "#2DD4BF" })
-                            {
-                                <label class="color-option" style="background:@color" title="@color">
-                                    <input type="radio" asp-for="ColorHex" value="@color" />
-                                </label>
-                            }
-                        </div>
-                        <span asp-validation-for="ColorHex" class="text-danger"></span>
-                    </div>
-
-                    <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-gradient">Create</button>
-                        <a asp-action="Index" class="btn btn-action">Cancel</a>
-                    </div>
-                </form>
-            </div>
+        <div class="td-form-actions">
+            <button type="submit" class="nu-btn">Create category</button>
+            <a asp-action="Index" class="td-cancel">Cancel</a>
         </div>
-    </div>
+    </form>
 </div>
 
 @section Scripts {
-    @{
-        await Html.RenderPartialAsync("_ValidationScriptsPartial");
-    }
+    <partial name="_ValidationScriptsPartial" />
 }
